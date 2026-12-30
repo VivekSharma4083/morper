@@ -5,6 +5,7 @@ import {
   searchSeries,
   seriesPage,
   seriesCastTerms,
+  discussionDates,
   seriesSetup,
   prepareSeries,
   seasonStory,
@@ -15,6 +16,7 @@ import { redditRequest, redditEnabled, redditConnection } from './engine/reddit.
 import { installed } from './engine/local-writer.mjs'
 import { createMemes } from './engine/memes.mjs'
 import { createBuzz } from './engine/buzz.mjs'
+import { createThreadIndex } from './engine/thread-index.mjs'
 
 function isLocal(req) {
   const host = req.headers.host
@@ -95,6 +97,7 @@ export function api(env) {
   const cache = cached(40, 1800000)
   const buzz = createBuzz(env)
   const memes = createMemes(env)
+  const threadIndex = createThreadIndex()
   const connection = env.MORPER_PUBLIC === '1' ? { current: () => ({}) } : redditConnection(env)
   return async (req, res) => {
     const { pathname, searchParams } = new URL(req.url, 'http://localhost')
@@ -109,7 +112,7 @@ export function api(env) {
       res.end(JSON.stringify(data))
     }
     try {
-      if (pathname === '/buzz' || pathname === '/memes') {
+      if (pathname === '/buzz' || pathname === '/memes' || pathname === '/threads') {
         if (
           req.method !== 'POST' ||
           req.headers['x-morper'] !== 'guide' ||
@@ -152,6 +155,10 @@ export function api(env) {
           }
         }
         if (res.destroyed) return
+        if (pathname === '/threads') {
+          const dates = season ? await discussionDates(id.slice(1), season) : undefined
+          return send(await threadIndex(title, season, dates))
+        }
         if (pathname === '/memes') {
           if (
             explain !== undefined &&

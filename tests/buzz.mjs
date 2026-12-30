@@ -13,6 +13,7 @@ const shot = async (name) => {
 const errors = []
 const requests = []
 const digestRequests = []
+const threads = []
 const gateWriter = Promise.withResolvers()
 const source = {
   site: 'Movies & TV Stack Exchange',
@@ -36,6 +37,22 @@ await page.route('**/*', async (r) => {
   }
   if (url.pathname === '/api/connections') return r.fulfill({ json: { configured: false } })
   if (url.pathname === '/api/memes') return r.fulfill({ json: { memes: [], canAnalyze: false } })
+  if (url.pathname === '/api/threads') {
+    const data = r.request().postDataJSON()
+    threads.push(data)
+    return r.fulfill({
+      json: {
+        links: [
+          {
+            sub: 'movies',
+            label: data.season ? 'Season discussion' : 'Official discussion',
+            url: 'https://www.reddit.com/r/movies/comments/abcde/',
+          },
+        ],
+        unavailable: false,
+      },
+    })
+  }
   if (url.pathname === '/api/buzz') {
     const data = r.request().postDataJSON()
     digestRequests.push(data)
@@ -78,6 +95,11 @@ try {
   assert.ok((await region.innerText()).includes(note.text))
   gateWriter.resolve()
   await region.getByText('AI summary', { exact: true }).waitFor()
+  await region.getByText('Found via PullPush').waitFor()
+  assert.equal(
+    await region.locator('.threadLink').getAttribute('href'),
+    'https://www.reddit.com/r/movies/comments/abcde/',
+  )
   await region.locator('.buzzNote summary').click()
   assert.equal(await region.locator('blockquote').innerText(), note.text)
   assert.equal(await region.getByText('Article', { exact: true }).getAttribute('href'), source.url)
@@ -99,6 +121,7 @@ try {
   await click('Build my guide')
   assert.equal(await region.count(), 0)
   assert.equal(await page.locator('.buzzJump').count(), 0)
+  assert.equal(threads.length, 1)
   assert.equal(digestRequests.length, 2)
   console.log('Quick LARP, providers, character selection and Catch-up isolation passed')
   const gate = Promise.withResolvers()
@@ -157,6 +180,9 @@ try {
   await checkGrid()
   await region.getByText('AI summary', { exact: true }).waitFor()
   assert.equal(digestRequests.at(-1).season, 2)
+  await region.getByText('Season discussion', { exact: true }).waitFor()
+  assert.equal(threads.at(-1).season, 2)
+  assert.ok(threads.every((t) => t.mode === 'larp'))
   await click('Google')
   await region.getByLabel('Episode for discussion').selectOption('3')
   assert.match(

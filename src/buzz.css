@@ -58,6 +58,55 @@
   color: #f6f2ff;
   font-weight: 600;
 }
+.redditThreads {
+  margin-bottom: 27px;
+  display: grid;
+  gap: 10px;
+}
+.redditThreads h3,
+.redditThreads button,
+.threadLink {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.redditThreads h3 svg {
+  color: #ffb58c;
+  width: 19px;
+}
+.redditThreads small {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0;
+}
+.threadLink {
+  justify-content: space-between;
+  text-decoration: none;
+  border-radius: 13px;
+  background: #191823;
+  border: 1px solid var(--line);
+  padding: 14px 17px;
+}
+.threadLink span {
+  display: grid;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+.threadLink b {
+  font-size: 15px;
+  color: #faf8ff;
+}
+.threadLink svg {
+  width: 18px;
+  color: #c9b1ff;
+  flex-shrink: 0;
+}
+.threadLink:hover {
+  border-color: #af88ff80;
+}
+.redditThreads .buzzActivity {
+  color: var(--muted);
+}
 .buzzDigest {
   display: grid;
   gap: 12px;

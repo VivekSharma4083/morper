@@ -26,7 +26,7 @@ for (const name of [
   if (type) files.set('/' + name, { type, bytes: readFileSync(join('dist', name)) })
 }
 const serveApi = api({ ...process.env, MORPER_PUBLIC: '1' })
-const endpoints = new Set(['search', 'article', 'movie', 'series', 'guide', 'buzz', 'memes'])
+const endpoints = new Set(['search', 'article', 'movie', 'series', 'guide', 'buzz', 'memes', 'threads'])
 const requests = new Map()
 let active = 0
 function allowed(req) {
@@ -56,7 +56,7 @@ const server = createServer(async (req, res) => {
     if (pathname.startsWith('/api/')) {
       const endpoint = pathname.slice(5)
       if (!endpoints.has(endpoint)) return reply(404, 'null', 'application/json')
-      if (req.method !== (['guide', 'buzz', 'memes'].includes(endpoint) ? 'POST' : 'GET'))
+      if (req.method !== (['guide', 'buzz', 'memes', 'threads'].includes(endpoint) ? 'POST' : 'GET'))
         return reply(405)
       if (Number(req.headers['content-length']) > 8192) return reply(413)
       if (!allowed(req)) {

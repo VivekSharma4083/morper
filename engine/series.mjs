@@ -66,6 +66,7 @@ export function timeline(raw) {
       number: ep.number,
       name: ep.name,
       year: Number(ep.airdate.slice(0, 4)),
+      airdate: ep.airdate,
       summary: clean(ep.summary),
       url: ep.url,
     })
@@ -98,8 +99,18 @@ export function selectSeason(data, mode, season, episode) {
       : []
   return { movie, season, episode, titles, ...(mode === 'larp' ? { selected } : {}) }
 }
-// Public cast names for disambiguating meme tags. Reuse the season lookup
-// without including any cast or episode spoilers in the setup response.
+// Bound the directory lookup to the original season's broadcast window.
+export async function discussionDates(id, season) {
+  const { seasons } = timeline(await records(id))
+  const episodes = seasons.find((s) => s.number === season)?.list
+  if (!episodes?.length) return
+  return {
+    start: Date.parse(episodes[0].airdate) / 1000,
+    end: Date.parse(episodes.at(-1).airdate) / 1000,
+    episodes: episodes.map((e) => e.number),
+  }
+}
+// Public cast names for disambiguating meme tags.
 export async function seriesCastTerms(id, through) {
   const raw = await records(id)
   const { cast, seasons } = timeline(raw)

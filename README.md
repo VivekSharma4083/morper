@@ -62,7 +62,9 @@ All LARP guides automatically look for fan discussions, interpretations, theorie
 
 MiniLM selects passages, which you can read while the optional local writer summarizes them. This feature never sends fan material to a remote writer. When the writer is off or a summary fails basic checks, Morper shows the selected source text instead. The source panel includes original links, authors and applicable licenses for Wikipedia and Stack Exchange. Summaries can make mistakes. Public source coverage varies by title and season, and discussions may contain later spoilers.
 
-The six Reddit and Google searches remain available below the summaries. They open in a new tab only when clicked. The summary feature never fetches those search results. Catch-up skips Internet Buzz entirely.
+**Reddit discussions** uses the independent [PullPush archive index](https://pullpush.io/) to find direct thread links without a Reddit login. Morper sends a film title and release window or a series community and season date range. It checks links for the right title or season and filters flagged material. Only the links and locally assigned labels are kept in memory for up to 30 minutes. Archive results are never supplied to the AI, and no post bodies, usernames or comments from the index are published. The index may be missing newer threads and archived links may lead to removed posts.
+
+If no match appears, featured films can still show a link selected for the guide. The six Reddit and Google searches remain available below the summaries. They open in a new tab only when clicked. Catch-up skips Internet Buzz entirely.
 
 The backend caches selected passages and summaries in memory for up to an hour. It batches Stack Exchange answer lookups, observes the API backoff and stops requesting data during quota cooldowns. Unavailable sources do not block plot or character guides.
 

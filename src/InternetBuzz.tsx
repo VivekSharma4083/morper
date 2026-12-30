@@ -14,6 +14,7 @@ import {
 import './buzz.css'
 import { MemeGallery } from './MemeGallery'
 import { BuzzDigest } from './BuzzDigest'
+import { RedditThreads } from './RedditThreads'
 
 type Props = {
   film: { id: string; title: string; year: string; meme?: string[] }
@@ -166,6 +167,12 @@ export function InternetBuzz({ film, season, characters = [], episodes = [] }: P
           {season ? ' · Series discussions may include later spoilers.' : ''}
         </div>
         <BuzzDigest key={film.id + '-' + season} id={film.id} season={season} />
+        <RedditThreads
+          key={'threads-' + film.id + '-' + season}
+          id={film.id}
+          season={season}
+          episodes={episodes}
+        />
         <div className="buzzHeading buzzSearch">
           <h3>Explore more on Reddit</h3>
           <div className="buzzSwitch" role="group" aria-label="Search Reddit threads with">
