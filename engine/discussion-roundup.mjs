@@ -88,7 +88,16 @@ function category(s) {
       ))
   )
     return 'theory'
-  if (question.test(s)) return 'question'
+  if (question.test(s)) {
+    // A reply like “Does that sound right?” has no usable subject on its own.
+    if (
+      /^(?:does|did|is|was|how|why|would|could|can) (?:that|this|it|he|she|they)\b/i.test(s) &&
+      !/\s[A-Z][a-z]{2,}/.test(s) &&
+      !story.test(s)
+    )
+      return
+    return 'question'
+  }
   if (
     stance(s) ||
     reason.test(s) ||
@@ -207,8 +216,8 @@ function describe(line, kind, whole, season, previous) {
     if (short && short.length > 32 && !reason.test(s)) return short
   }
   if (kind === 'question') {
-    const q = s.match(/^(why|how) (?:did|does|do|would|could|is|was|can) (.{16,104})\?$/i)
-    if (q && detail(q[2]) && !excerpt(s, whole)) return 'A fan asks, “' + s + '”'
+    const q = s.match(/^Did anyone else (?:think|feel) (?:that )?(.{16,110})\?$/i)
+    if (q && detail(q[1])) return 'One fan asked whether ' + detail(q[1]) + '.'
   }
   const quote = excerpt(s, whole)
   if (quote) return quote
@@ -375,11 +384,20 @@ export function combineThreads(batches) {
         (sim >= 0.5 && shared >= 2) ||
         (topic && topic.startsWith('the ') && sim > 0.4 && (shared > 0 || linked))
       if (!answer && !(opposed && sameSubject)) continue
+      const ask = a.kind === 'question' ? a : b
+      const reply = ask === a ? b : a
+      const dispute =
+        answer &&
+        /\b(?:forced|out of place|unnecessary|rushed|overrated|bad|awkward|disappointing|too slow)\b/i.test(
+          ask.passage,
+        ) &&
+        /\b(?:but|disagree|actually|on the contrary|instead|however)\b/i.test(reply.passage) &&
+        positive.test(reply.passage)
       pairs.push({
         a,
         b,
         topic,
-        kind: answer ? 'question' : 'debate',
+        kind: answer && !dispute ? 'question' : 'debate',
         score: sim + Number(linked) + 0.3 * Number(a.thread !== b.thread) + shared * 0.1,
       })
     }

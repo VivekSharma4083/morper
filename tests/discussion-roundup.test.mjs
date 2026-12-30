@@ -62,6 +62,18 @@ test('questions pair with actual replies and never with a different thread', asy
   single[1].thread = 'different'
   assert.equal(combineThreads([single]).items.find((i) => i.kind === 'question').points.length, 1)
 })
+test('a challenge and a reply that gives an opposing view can form a debate', async () => {
+  const data = rows('abcde', [
+    'Did anyone else think the clock scene was rushed and out of place?',
+    'I disagree because the countdown was a brilliant way to finish. The timing sold it.',
+    'There is a single detail I keep missing. Does that sound right to anyone else?',
+  ])
+  data[1].parent_id = 't1_comm0'
+  const result = combineThreads([await analyzeThread(data, 'abcde', 'movies', movie, undefined, embed)])
+  assert.equal(result.items[0].kind, 'debate')
+  assert.equal(result.items[0].points.length, 2)
+  assert.doesNotMatch(JSON.stringify(result), /sound right/)
+})
 test('generic humor, cast rankings and unrelated opinions never manufacture a joke, theory or debate', async () => {
   const result = combineThreads([
     await facts('abcde', [
