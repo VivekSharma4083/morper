@@ -54,17 +54,54 @@ await page.route('**/*', async (r) => {
       })
     }
     threads.push(data)
+    const link = {
+      sub: 'movies',
+      label: data.season ? 'Season discussion' : 'Official discussion',
+      url: 'https://www.reddit.com/r/movies/comments/abcde/',
+      state: 'ready',
+    }
+    const other = {
+      sub: 'movies',
+      label: 'Viewer reactions',
+      url: 'https://www.reddit.com/r/movies/comments/other/',
+      state: 'ready',
+    }
+    const recap = {
+      sampleSize: 45,
+      topics: [{ label: 'the timeline', count: 10 }],
+      items: [
+        {
+          kind: 'debate',
+          count: 2,
+          threads: ['abcde', 'other'],
+          points: [
+            { thread: 'abcde', text: 'One viewer liked the deliberate pacing of the flashback.' },
+            { thread: 'other', text: 'Another viewer felt the flashback slowed the story down.' },
+          ],
+        },
+        {
+          kind: 'theory',
+          count: 3,
+          threads: ['abcde', 'other'],
+          points: [{ thread: 'other', text: 'One theory is that the clock hides a message.' }],
+        },
+        {
+          kind: 'joke',
+          count: 1,
+          threads: ['abcde'],
+          points: [{ thread: 'abcde', text: 'One fan laughed at the nod to the broken clock.' }],
+        },
+      ],
+    }
     return r.fulfill({
-      json: {
-        links: [
-          {
-            sub: 'movies',
-            label: data.season ? 'Season discussion' : 'Official discussion',
-            url: 'https://www.reddit.com/r/movies/comments/abcde/',
-          },
-        ],
-        unavailable: false,
-      },
+      contentType: 'application/x-ndjson',
+      body:
+        [
+          { links: [link, { ...other, state: 'loading' }], searching: false },
+          { links: [link, other], searching: false, unavailable: false, recap },
+        ]
+          .map((x) => JSON.stringify(x))
+          .join('\n') + '\n',
     })
   }
   if (url.pathname === '/api/buzz') {
@@ -110,12 +147,20 @@ try {
   gateWriter.resolve()
   await region.getByText('AI summary', { exact: true }).waitFor()
   await region.getByText('Found via PullPush').waitFor()
+  await region.getByText('AI recap · 45 comments from 2 threads').waitFor()
+  assert.ok(threads[0].overview)
+  assert.deepEqual(commentRequests, [])
+  for (const name of ['What fans disagree on', 'Fan theories', 'Jokes & callbacks'])
+    await region.getByRole('heading', { name, exact: true }).waitFor()
+  assert.equal(await region.locator('.roundupSection.theory a').count(), 2)
+  await region.getByText('Similar takes in 3 comments').waitFor()
+  await click('More from this thread')
   await region.getByText('AI summary · 14 comments sampled').waitFor()
   assert.match(await region.locator('.commentDigest p').innerText(), /ending felt rushed/)
   assert.deepEqual(commentRequests, [{ mode: 'larp', commentsFor: 'abcde' }])
   await region.getByText('the ending · 5').waitFor()
   assert.equal(
-    await region.locator('.threadLink').getAttribute('href'),
+    await region.locator('.threadLink').first().getAttribute('href'),
     'https://www.reddit.com/r/movies/comments/abcde/',
   )
   await region.locator('.buzzNote summary').click()
@@ -200,6 +245,7 @@ try {
   await region.getByText('AI summary', { exact: true }).waitFor()
   assert.equal(digestRequests.at(-1).season, 2)
   await region.getByText('Season discussion', { exact: true }).waitFor()
+  await click('More from this thread')
   await click('Retry summary')
   await region.getByText('AI summary · 14 comments sampled').waitFor()
   assert.deepEqual(commentRequests.at(-1), { mode: 'larp', season: 2, commentsFor: 'abcde' })

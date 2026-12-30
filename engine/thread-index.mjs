@@ -1,5 +1,6 @@
 import { cached } from './library.mjs'
 import { readLimited } from './meme-discovery.mjs'
+import { analyzeThread, combineThreads } from './discussion-roundup.mjs'
 import { summarizeComments } from './comment-digest.mjs'
 
 // Discovery and comment retrieval both use PullPush, an independent archive.
@@ -31,6 +32,41 @@ const seasonNumber = /\b(?:season |s ?|series )0*(\d{1,2})(?=\b|e\d)|\b0*(\d{1,2
 const episodeNumber = /\b(?:s\d{1,2}e|episode |ep ?|\d{1,2}x)0*(\d{1,3})\b/i
 const noLinks =
   /\b(nsfw|nsfl|leak(?:s|ed)?|piracy|torrent|download|free stream|pirated|porn|onlyfans|megathread weekly|weekly megathread|trailer|tickets|box office)\b/
+const movieSubs = new Set([
+  'movies',
+  'flicks',
+  'film',
+  'films',
+  'fantheories',
+  'truefilm',
+  'moviecritic',
+  'marvel',
+  'marvelstudios',
+  'dc_cinematic',
+  'batman',
+  'dune',
+  'comicbooks',
+  'starwars',
+  'harrypotter',
+  'lotr',
+  'horror',
+  'scifi',
+  'fantasy',
+  'bollywood',
+  'tollywood',
+  'anime',
+  'spiderman',
+])
+function guideLink(movie, season) {
+  if (season || !/^\w{3,21}\/[a-z0-9]{4,12}$/i.test(movie.thread || '')) return
+  const [sub, id] = movie.thread.split('/')
+  return {
+    sub,
+    url: 'https://www.reddit.com/r/' + sub + '/comments/' + id + '/',
+    label: 'From the guide',
+    curated: true,
+  }
+}
 const validSub = /^[a-z0-9_]{3,21}$/
 
 export function threadSearch(movie, season, dates) {
@@ -47,6 +83,10 @@ export function threadSearch(movie, season, dates) {
     sort_type: 'score',
     fields: 'permalink,over_18,removed_by_category,created_utc',
   })
+  if (guideLink(movie, season)) {
+    params.delete('subreddit')
+    params.set('title', title + ' discussion')
+  }
   if (season && dates?.start && dates?.end) {
     params.set('after', String(dates.start - 7 * 86400))
     params.set('before', String(dates.end + 14 * 86400))
@@ -75,7 +115,9 @@ export function threadLinks(items, movie, season, sub, episodes = []) {
     const match = /^\/r\/([a-z0-9_]{3,21})\/comments\/([a-z0-9]{4,12})\/([a-z0-9_-]{1,160})\/?$/i.exec(
       p.permalink,
     )
-    if (!match || match[1].toLowerCase() !== sub) continue
+    if (!match) continue
+    const found = match[1].toLowerCase()
+    if (sub ? found !== sub : season || !movieSubs.has(found)) continue
     const [, , id, slug] = match
     const line = words(slug)
     if (noLinks.test(line)) continue
@@ -110,32 +152,40 @@ export function threadLinks(items, movie, season, sub, episodes = []) {
       } else continue
       if (/\b(?:megathread|2nd|second|part 2 thread)\b/.test(line)) score -= 2
     }
-    const url = 'https://www.reddit.com/r/' + sub + '/comments/' + id + '/'
-    links.push({ label, url, sub, episode, score })
+    const url = 'https://www.reddit.com/r/' + found + '/comments/' + id + '/'
+    links.push({ label, url, sub: found, episode, score })
   }
   const chosen = []
   for (const { score, ...candidate } of links.sort((a, b) => b.score - a.score)) {
-    if (chosen.some((p) => p.label === candidate.label || p.url === candidate.url)) continue
+    if (
+      chosen.some(
+        (p) => (p.sub === candidate.sub && p.label === candidate.label) || p.url === candidate.url,
+      )
+    )
+      continue
     chosen.push(candidate)
     if (chosen.length === 3) break
   }
   return chosen
 }
 
-export function createThreadIndex(get = fetch, summarize = summarizeComments) {
+export function createThreadIndex(get = fetch, summarize = summarizeComments, embed) {
   const cache = cached(80, 30 * 60 * 1000)
   const digests = cached(100, 5 * 60 * 1000)
   let pause = 0,
     active = 0
 
+  const waiting = []
   // Share concurrency and rate limits between discovery and comment samples.
   async function archive(url) {
-    if (Date.now() < pause || active >= 3) throw Error('Archive busy')
-    active++
+    if (Date.now() < pause || waiting.length >= 8) throw Error('Archive busy')
+    if (active >= 3) await new Promise((resolve) => waiting.push(resolve))
+    else active++
     try {
+      if (Date.now() < pause) throw Error('Archive paused')
       const res = await get(url, {
         redirect: 'error',
-        signal: AbortSignal.timeout(45000),
+        signal: AbortSignal.timeout(75000),
         headers: {
           Accept: 'application/json',
           'User-Agent':
@@ -151,18 +201,26 @@ export function createThreadIndex(get = fetch, summarize = summarizeComments) {
       if (!Array.isArray(data)) throw Error('Bad archive response')
       return data
     } finally {
-      active--
+      if (waiting.length) waiting.shift()()
+      else active--
     }
   }
-  return async function lookup(movie, season, dates, commentsFor) {
+  function collect(thread) {
+    const comments = new URL('https://api.pullpush.io/reddit/search/comment/')
+    comments.search = new URLSearchParams({
+      link_id: thread,
+      size: '60',
+      sort_type: 'score',
+      sort: 'desc',
+    })
+    return archive(comments)
+  }
+  async function lookup(movie, season, dates, commentsFor) {
     const url = threadSearch(movie, season, dates)
     const report = { links: [], unavailable: false }
     const key = JSON.stringify([movie.pageid || movie.id, season, url?.href])
-    const curated =
-      !season && /^[\w]{3,21}\/[a-z0-9]{4,12}$/i.test(movie.thread || '')
-        ? movie.thread.split('/')
-        : null
-    if (url && !(commentsFor && commentsFor === curated?.[1])) {
+    const curated = guideLink(movie, season)
+    if (url && !(commentsFor && curated?.url.endsWith('/comments/' + commentsFor + '/'))) {
       try {
         report.links = await cache(key, async () =>
           threadLinks(
@@ -177,18 +235,11 @@ export function createThreadIndex(get = fetch, summarize = summarizeComments) {
         report.unavailable = true
       }
     }
-    if (curated && !report.links.some((l) => l.url.endsWith('/comments/' + curated[1] + '/'))) {
-      const [sub, id] = curated
+    if (curated)
       report.links = [
-        {
-          sub,
-          url: 'https://www.reddit.com/r/' + sub + '/comments/' + id + '/',
-          label: 'From the guide',
-          curated: true,
-        },
-        ...report.links.slice(0, 2),
+        curated,
+        ...report.links.filter((l) => l.url.toLowerCase() !== curated.url.toLowerCase()).slice(0, 2),
       ]
-    }
     if (commentsFor === undefined) return report
     // Accept only a thread in this work's own directory. Never search arbitrary
     // posts, subreddits or authors supplied by a browser.
@@ -196,20 +247,107 @@ export function createThreadIndex(get = fetch, summarize = summarizeComments) {
     if (!link) return report.unavailable ? { status: 'unavailable' } : null
     try {
       return await digests(key + link.url, async () => {
-        const comments = new URL('https://api.pullpush.io/reddit/search/comment/')
-        // Thread IDs are unique. Validate the subreddit on returned rows instead
-        // of adding a large community filter to the archive's query.
-        comments.search = new URLSearchParams({
-          link_id: commentsFor,
-          size: '35',
-          sort_type: 'score',
-          sort: 'desc',
-        })
-        const rows = await archive(comments)
+        const rows = await collect(commentsFor)
         return summarize(rows, commentsFor, link, movie, season)
       })
     } catch {
       return { status: 'unavailable' }
     }
   }
+
+  // Stream one title-level snapshot as each source finishes. Share both
+  // ongoing work and the finished, public summary between viewers.
+  const pending = new Map()
+  const finished = new Map()
+  lookup.overview = async (movie, season, dates, notify, signal) => {
+    const key = JSON.stringify([movie.id, movie.pageid, movie.title, movie.year, season, dates?.end])
+    const hit = finished.get(key)
+    if (hit?.until > Date.now()) return notify(hit.data)
+    const send = (snapshot) => {
+      if (!signal?.aborted) notify(snapshot)
+    }
+    let job = pending.get(key)
+    if (!job) {
+      const listeners = new Set()
+      job = { listeners }
+      pending.set(key, job)
+      job.promise = Promise.resolve()
+        .then(async () => {
+          const batches = new Map()
+          const tasks = new Map()
+          const links = []
+          let unavailable = false,
+            searching = true
+          function update() {
+            const snapshot = {
+              links: links.map((l) => ({ ...l })),
+              unavailable,
+              searching,
+              recap: combineThreads(links.map((l) => batches.get(l.url) || [])),
+            }
+            job.last = snapshot
+            for (const listener of listeners) listener(snapshot)
+          }
+          function start(link) {
+            if (tasks.has(link.url)) return
+            const thread = link.url.split('/comments/')[1].split('/')[0]
+            const info = { ...link, state: 'loading' }
+            links.push(info)
+            const task = collect(thread)
+              .then(async (rows) => {
+                const facts = await analyzeThread(rows, thread, link.sub, movie, season, embed)
+                // Reuse ranked points for the expanded thread view. A second trip
+                // to the archive is only needed if no verified highlight survived.
+                const single = combineThreads([facts])
+                if (single?.items.length) {
+                  const picks = single.items.flatMap((item) => item.points.map((p) => p.text))
+                  info.digest = {
+                    status: 'ready',
+                    sampleSize: single.sampleSize,
+                    summary: picks.slice(0, 3).join(' '),
+                    topics: single.topics,
+                  }
+                }
+                info.count = facts.length
+                info.state = facts.length ? 'ready' : 'insufficient'
+                batches.set(link.url, facts)
+              })
+              .catch(() => {
+                info.state = 'unavailable'
+              })
+              .then(update)
+            tasks.set(link.url, task)
+          }
+          // The curated thread is already validated. It doesn't have to wait
+          // for the directory to finish or for a slow, unrelated thread.
+          const known = guideLink(movie, season)
+          if (known) {
+            start(known)
+            update()
+          }
+          const report = await lookup(movie, season, dates)
+          unavailable = report.unavailable
+          searching = false
+          for (const link of report.links) start(link)
+          update()
+          await Promise.all(tasks.values())
+          if (!unavailable && !links.some((l) => l.state === 'unavailable')) {
+            if (finished.size >= 80) finished.delete(finished.keys().next().value)
+            finished.set(key, { data: job.last, until: Date.now() + 15 * 60 * 1000 })
+          }
+        })
+        .finally(() => pending.delete(key))
+    }
+    job.listeners.add(send)
+    const detach = () => job.listeners.delete(send)
+    signal?.addEventListener('abort', detach, { once: true })
+    try {
+      if (job.last) send(job.last)
+      await job.promise
+    } finally {
+      detach()
+      signal?.removeEventListener('abort', detach)
+    }
+  }
+  return lookup
 }

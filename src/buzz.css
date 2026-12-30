@@ -137,6 +137,105 @@
 .redditThreads .buzzActivity {
   color: var(--muted);
 }
+.redditThreads > small {
+  line-height: 1.55;
+}
+.roundup {
+  min-width: 0;
+  background: linear-gradient(120deg, #211d31, #171620 70%);
+  border: 1px solid #af88ff45;
+  border-radius: 16px;
+  padding: clamp(15px, 2vw, 22px);
+  overflow-wrap: anywhere;
+}
+.roundupSummary,
+.roundup h4,
+.roundupEvidence,
+.roundupSource,
+.threadMore {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.roundupSummary {
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.5;
+  color: #d2beff;
+}
+.roundupSummary svg,
+.roundup h4 svg,
+.threadMore svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.roundup .commentTopics {
+  margin-top: 12px;
+}
+.roundupSection {
+  border-top: 1px solid var(--line);
+  margin-top: 17px;
+  padding-top: 16px;
+}
+.roundupSection h4 {
+  color: #b4b4ff;
+  font-size: 16px;
+  line-height: 1.4;
+  margin: 0;
+}
+.roundupSection.debate h4 {
+  color: #ffba9b;
+}
+.roundupSection.theory h4 {
+  color: #c5afff;
+}
+.roundupSection.joke h4 {
+  color: #ffda85;
+}
+.roundupSection.question h4 {
+  color: #87d9c9;
+}
+.roundupPoint {
+  margin-top: 12px;
+}
+.roundup .roundupPoint p {
+  font-size: 15px;
+  line-height: 1.58;
+  color: #eeeef8;
+  margin: 0;
+}
+.roundupPoint b {
+  font-size: 13px;
+  color: #d5c7f8;
+}
+.roundupEvidence {
+  margin-top: 6px;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+}
+.roundupSource {
+  font-size: 12px;
+  color: #b8ade4;
+  text-decoration: none;
+  gap: 3px;
+}
+.roundupSource:hover {
+  text-decoration: underline;
+}
+.roundupSource svg {
+  width: 13px;
+  height: 13px;
+}
+.redditThreads .threadMore {
+  font-size: 13px;
+  font-weight: 600;
+  color: #c9b1ff;
+  justify-self: start;
+}
+.threadMore[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
 .buzzDigest {
   display: grid;
   gap: 12px;

@@ -94,7 +94,7 @@ function postScore(post, film) {
   )
 }
 
-export function api(env) {
+export function api(env, { embed } = {}) {
   const cache = cached(40, 1800000)
   const buzz = createBuzz(env)
   const memes = createMemes(env)
@@ -103,6 +103,7 @@ export function api(env) {
     env.MORPER_LOCAL_WRITER === 'off'
       ? (...args) => summarizeComments(...args, { write: async () => null })
       : summarizeComments,
+    embed,
   )
   const connection = env.MORPER_PUBLIC === '1' ? { current: () => ({}) } : redditConnection(env)
   return async (req, res) => {
@@ -130,7 +131,12 @@ export function api(env) {
           body += chunk
           if (body.length > 300) return send(null, 413)
         }
-        const { mode, season, summarize, explain, commentsFor } = JSON.parse(body)
+        const { mode, season, summarize, explain, commentsFor, overview } = JSON.parse(body)
+        if (
+          overview !== undefined &&
+          (overview !== true || pathname !== '/threads' || commentsFor !== undefined)
+        )
+          return send(null, 400)
         if (mode !== 'larp' || (!film && !/^[ws]\d{1,10}$/.test(id))) return send(null, 400)
         if (
           commentsFor !== undefined &&
@@ -170,8 +176,30 @@ export function api(env) {
         if (res.destroyed) return
         if (pathname === '/threads') {
           const dates = season ? await discussionDates(id.slice(1), season) : undefined
-          if (season && commentsFor)
+          if (season && (commentsFor || overview))
             title = { ...title, characters: (await seriesCastTerms(id.slice(1), season)).characters }
+          if (overview) {
+            const abort = new AbortController()
+            res.once('close', () => abort.abort())
+            res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8')
+            res.setHeader('X-Accel-Buffering', 'no')
+            res.flushHeaders?.()
+            try {
+              await threadIndex.overview(
+                title,
+                season,
+                dates,
+                (snapshot) => {
+                  if (!res.destroyed) res.write(JSON.stringify(snapshot) + '\n')
+                },
+                abort.signal,
+              )
+            } catch {
+              if (!res.destroyed) res.write(JSON.stringify({ error: true }) + '\n')
+            }
+            if (!res.destroyed) res.end()
+            return
+          }
           const result = await threadIndex(title, season, dates, commentsFor)
           if (!res.destroyed) return send(result, result ? 200 : 400)
           return

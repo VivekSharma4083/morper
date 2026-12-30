@@ -1,8 +1,26 @@
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, LoaderCircle, MessagesSquare, RefreshCw, Sparkles } from 'lucide-react'
+import {
+  ArrowUpRight,
+  ChevronDown,
+  Lightbulb,
+  Laugh,
+  CircleHelp,
+  LoaderCircle,
+  MessagesSquare,
+  RefreshCw,
+  Sparkles,
+} from 'lucide-react'
 
-type Link = { sub: string; label: string; url: string; episode?: number; curated?: boolean }
-type Report = { links: Link[]; unavailable: boolean }
+type Link = {
+  sub: string
+  label: string
+  url: string
+  episode?: number
+  curated?: boolean
+  count?: number
+  digest?: Digest
+  state: 'loading' | 'ready' | 'insufficient' | 'unavailable'
+}
 type Digest =
   | {
       status: 'ready'
@@ -67,32 +85,134 @@ function CommentDigest({
   )
 }
 
-export function RedditThreads({
+type Kind = 'debate' | 'question' | 'theory' | 'joke' | 'reaction'
+type Point = { text: string; thread: string }
+type Item = { kind: Kind; points: Point[]; topic?: string; threads: string[]; count: number }
+type Recap = {
+  overview?: string
+  sampleSize: number
+  items: Item[]
+  topics: { label: string; count: number }[]
+}
+type Report = { links: Link[]; unavailable: boolean; searching: boolean; recap?: Recap }
+const sections = [
+  { kind: 'debate', title: 'What fans disagree on', icon: MessagesSquare },
+  { kind: 'theory', title: 'Fan theories', icon: Lightbulb },
+  { kind: 'joke', title: 'Jokes & callbacks', icon: Laugh },
+  { kind: 'question', title: 'What fans are asking', icon: CircleHelp },
+  { kind: 'reaction', title: 'Standout reactions', icon: Sparkles },
+]
+const threadId = (link: Link) => link.url.split('/comments/')[1]?.split('/')[0]
+function Roundup({ recap, links }: { recap: Recap; links: Link[] }) {
+  const ready = links.filter((l) => l.state === 'ready')
+  const sources = (ids: string[]) =>
+    links
+      .filter((l) => ids.includes(threadId(l)))
+      .map((l) => (
+        <a
+          className="roundupSource"
+          key={l.url}
+          href={l.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={l.label}
+        >
+          {l.episode ? 'Ep. ' + l.episode : 'r/' + l.sub}
+          <ArrowUpRight />
+        </a>
+      ))
+  return (
+    <div className="roundup">
+      <div className="roundupSummary">
+        <Sparkles /> AI recap · {recap.sampleSize} comments from {ready.length}{' '}
+        {ready.length === 1 ? 'thread' : 'threads'}
+      </div>
+      {recap.overview && (
+        <div className="roundupPoint">
+          <p>{recap.overview}</p>
+        </div>
+      )}
+      {recap.topics.length > 0 && (
+        <div className="commentTopics" aria-label="Comments mentioning each topic">
+          {recap.topics.map((t) => (
+            <span key={t.label}>
+              {t.label} · {t.count}
+            </span>
+          ))}
+        </div>
+      )}
+      {sections.map(({ kind, title, icon: Icon }) => {
+        const items = recap.items.filter((x) => x.kind === kind)
+        if (!items.length) return null
+        return (
+          <section key={kind} className={'roundupSection ' + kind} aria-label={title}>
+            <h4>
+              <Icon />
+              {title}
+            </h4>
+            {items.map((item) => (
+              <article key={item.points[0].thread + item.points[0].text} className="roundupFinding">
+                {item.points.map((point, i) => (
+                  <div className="roundupPoint" key={point.thread + point.text}>
+                    <p>
+                      {item.points.length > 1 && (
+                        <b>
+                          {kind === 'debate'
+                            ? i
+                              ? 'Counterpoint'
+                              : 'One view'
+                            : i
+                              ? 'A reply'
+                              : 'Question'}{' '}
+                          ·{' '}
+                        </b>
+                      )}
+                      {point.text}
+                    </p>
+                    <div className="roundupEvidence">
+                      {item.points.length === 1 &&
+                        (item.count > 1 ? (
+                          <small>Similar takes in {item.count} comments</small>
+                        ) : kind === 'theory' ? (
+                          <small>One comment</small>
+                        ) : null)}
+                      {sources(item.points.length > 1 ? [point.thread] : item.threads)}
+                    </div>
+                  </div>
+                ))}
+              </article>
+            ))}
+          </section>
+        )
+      })}
+      {!recap.items.length && <small>We couldn’t verify specific takes from these comments.</small>}
+    </div>
+  )
+}
+
+function ThreadCard({
+  link,
+  name,
   id,
   season,
-  episodes,
 }: {
+  link: Link
+  name?: string
   id: string
   season?: number
-  episodes: { number: number; name: string }[]
 }) {
-  const [report, setReport] = useState<Report>()
-  const [attempt, retry] = useState(0)
-  const [digests, setDigests] = useState<Record<string, Digest>>({})
-  // Start with the first matched thread. Show each result as it arrives, and
-  // don't hold up external links or the rest of the guide while summarizing.
-  const next = report?.links.find((l) => !digests[l.url])
+  const [open, setOpen] = useState(false)
+  const [digest, setDigest] = useState<Digest>()
   useEffect(() => {
-    if (!next) return
+    if (!open || digest || link.digest) return
     const controller = new AbortController()
-    async function load(url: string) {
+    async function load() {
       let result: Digest = { status: 'unavailable' }
       try {
-        const commentsFor = url.split('/comments/')[1].split('/')[0]
         const response = await fetch('/api/threads?id=' + encodeURIComponent(id), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-Morper': 'guide' },
-          body: JSON.stringify({ mode: 'larp', season, commentsFor }),
+          body: JSON.stringify({ mode: 'larp', season, commentsFor: threadId(link) }),
           signal: controller.signal,
         })
         if (response.ok) {
@@ -105,35 +225,99 @@ export function RedditThreads({
             result = data
         }
       } catch {}
-      if (!controller.signal.aborted) setDigests((old) => ({ ...old, [url]: result }))
+      if (!controller.signal.aborted) setDigest(result)
     }
-    void load(next.url)
+    void load()
     return () => controller.abort()
-  }, [next, id, season])
+  }, [open, link.url, digest, id, season])
+  return (
+    <article className="discussionCard">
+      <a className="threadLink" href={link.url} target="_blank" rel="noopener noreferrer">
+        <span>
+          <b>
+            {link.label}
+            {name ? ' · ' + name : ''}
+          </b>
+          <small>r/{link.sub} · Open thread</small>
+        </span>
+        <ArrowUpRight />
+      </a>
+      {link.state === 'loading' ? (
+        <small>Reading comments…</small>
+      ) : link.state === 'insufficient' || (link.count !== undefined && link.count < 3) ? (
+        <small>Too few comments for an individual summary.</small>
+      ) : link.state === 'unavailable' ? (
+        <small>Comments unavailable.</small>
+      ) : (
+        <button className="threadMore" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+          <ChevronDown />
+          {open ? 'Hide thread summary' : 'More from this thread'}
+        </button>
+      )}
+      {open && (
+        <CommentDigest active digest={link.digest || digest} retry={() => setDigest(undefined)} />
+      )}
+    </article>
+  )
+}
+
+export function RedditThreads({
+  id,
+  season,
+  episodes,
+}: {
+  id: string
+  season?: number
+  episodes: { number: number; name: string }[]
+}) {
+  const [report, setReport] = useState<Report>()
+  const [attempt, retry] = useState(0)
+  const [failed, setFailed] = useState(false)
+  const [loading, setLoading] = useState(true)
   useEffect(() => {
     const controller = new AbortController()
-    const timer = setTimeout(async () => {
+    const signal = controller.signal
+    async function load() {
+      setFailed(false)
+      setLoading(true)
       try {
         const res = await fetch('/api/threads?id=' + encodeURIComponent(id), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-Morper': 'guide' },
-          body: JSON.stringify({ mode: 'larp', season }),
-          signal: controller.signal,
+          body: JSON.stringify({ mode: 'larp', season, overview: true }),
+          signal,
         })
-        if (!res.ok) throw Error()
-        const data = await res.json()
-        if (!Array.isArray(data?.links)) throw Error()
-        if (!controller.signal.aborted) setReport(data)
+        if (!res.ok || !res.body) throw Error()
+        const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
+        let buffer = '',
+          last: Report | undefined
+        function read(line: string) {
+          if (!line.trim() || signal.aborted) return
+          const data = JSON.parse(line)
+          if (!Array.isArray(data?.links)) throw Error()
+          last = data
+          setReport(data)
+        }
+        while (!signal.aborted) {
+          const { value, done } = await reader.read()
+          if (done) break
+          const lines = (buffer + value).split('\n')
+          buffer = lines.pop() || ''
+          lines.forEach(read)
+        }
+        read(buffer)
+        if (!last || last.searching || last.links.some((l) => l.state === 'loading')) throw Error()
       } catch {
-        if (!controller.signal.aborted) setReport({ links: [], unavailable: true })
+        if (!signal.aborted) setFailed(true)
+      } finally {
+        if (!signal.aborted) setLoading(false)
       }
-    }, 180)
-    return () => {
-      clearTimeout(timer)
-      controller.abort()
     }
+    void load()
+    return () => controller.abort()
   }, [id, season, attempt])
-  const found = report?.links.some((link) => !link.curated)
+  const links = report?.links || []
+  const unavailable = failed || report?.unavailable || links.some((l) => l.state === 'unavailable')
   return (
     <div className="redditThreads">
       <div className="buzzHeading">
@@ -141,63 +325,52 @@ export function RedditThreads({
           <MessagesSquare />
           Reddit discussions
         </h3>
-        {found && <small>Found via PullPush</small>}
+        {links.length > 0 && <small>Found via PullPush</small>}
       </div>
-      {!report && (
+      {loading && (
         <div className="buzzActivity" role="status">
           <LoaderCircle className="busyBuzz" />
-          Finding discussion threads…
+          {!links.length
+            ? 'Finding discussion threads…'
+            : report?.searching
+              ? 'Checking for more discussions…'
+              : 'Reading threads · ' +
+                links.filter((l) => l.state !== 'loading').length +
+                ' of ' +
+                links.length +
+                ' complete'}
         </div>
       )}
-      {report?.links.map((link) => {
-        const name = link.episode && episodes.find((e) => e.number === link.episode)?.name
-        return (
-          <article key={link.url} className="discussionCard">
-            <a className="threadLink" href={link.url} target="_blank" rel="noopener noreferrer">
-              <span>
-                <b>
-                  {link.label}
-                  {name ? ' · ' + name : ''}
-                </b>
-                <small>r/{link.sub} · Open thread</small>
-              </span>
-              <ArrowUpRight />
-            </a>
-            <CommentDigest
-              active={next === link}
-              digest={digests[link.url]}
-              retry={() =>
-                setDigests((old) => {
-                  const copy = { ...old }
-                  delete copy[link.url]
-                  return copy
-                })
-              }
-            />
-          </article>
-        )
-      })}
-      {report && (
-        <div className="buzzActivity">
-          {report.unavailable ? (
-            <>
-              <span>Discussion index unavailable. Try the searches below.</span>
-              <button
-                onClick={() => {
-                  setReport(undefined)
-                  retry((n) => n + 1)
-                }}
-              >
-                <RefreshCw />
-                Retry
-              </button>
-            </>
-          ) : report.links.length ? (
-            'Based on a sample of archived comments from PullPush. Reactions may differ from the discussion on Reddit.'
-          ) : (
-            'No matching threads found in the archive. Try the searches below.'
-          )}
+      {report?.recap && <Roundup recap={report.recap} links={links} />}
+      {!!links.length && (
+        <small>
+          Archived comments from PullPush. Counts describe this sample. Quotes are short excerpts and may
+          predate edits or deletions.
+        </small>
+      )}
+      {links.map((link) => (
+        <ThreadCard
+          key={link.url}
+          id={id}
+          season={season}
+          link={link}
+          name={link.episode ? episodes.find((e) => e.number === link.episode)?.name : undefined}
+        />
+      ))}
+      {!loading && unavailable && (
+        <div className="buzzActivity" role="status">
+          <span>Some archived discussions couldn’t load.</span>
+          <button onClick={() => retry((n) => n + 1)}>
+            <RefreshCw />
+            Retry
+          </button>
         </div>
+      )}
+      {!loading && !unavailable && !links.length && (
+        <small>No matching threads found in the archive. Try the searches below.</small>
+      )}
+      {!loading && !unavailable && links.length > 0 && !report?.recap && (
+        <small>Too few usable comments for a reliable recap.</small>
       )}
     </div>
   )

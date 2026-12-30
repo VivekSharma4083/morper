@@ -57,12 +57,12 @@ function unsafe(text, season) {
   )
 }
 
-export function selectComments(rows, thread, sub, season) {
+export function screenedComments(rows, thread, sub, season, limit = 24) {
   const sample = [],
     users = new Set(),
     seen = new Set()
   if (!Array.isArray(rows)) return sample
-  for (const c of rows.slice(0, 60)) {
+  for (const c of rows.slice(0, 100)) {
     if (
       !c ||
       c.link_id !== 't3_' + thread ||
@@ -111,10 +111,21 @@ export function selectComments(rows, thread, sub, season) {
     if (excerpt.length < 40) continue
     seen.add(key)
     users.add(author)
-    sample.push(excerpt)
-    if (sample.length >= 24) break
+    sample.push({
+      text: excerpt,
+      id: typeof c.id === 'string' && /^[a-z0-9]{4,12}$/.test(c.id) ? c.id : undefined,
+      parent:
+        typeof c.parent_id === 'string' && /^t1_[a-z0-9]{4,12}$/.test(c.parent_id)
+          ? c.parent_id.slice(3)
+          : undefined,
+    })
+    if (sample.length >= limit) break
   }
   return sample
+}
+
+export function selectComments(rows, thread, sub, season) {
+  return screenedComments(rows, thread, sub, season).map((c) => c.text)
 }
 
 // Prefer a short, self-contained reaction over a whole anecdote. Ranking is
@@ -171,7 +182,7 @@ const groups = [
   ['relationships', /\b(?:relationship\w*|couple|romance|romantic|chemistry|dating)\b/i],
   ['plot twists', /\b(?:plot twist|reveal|surprise|shocking|unexpected|twist)\b/i],
 ]
-export function topicCounts(sample, movie) {
+export function topicRules(movie) {
   const names = movie.characters || movie.people?.map((p) => p[0]) || []
   const cast = names
     .filter((n) => typeof n === 'string' && n.length < 45)
@@ -186,8 +197,10 @@ export function topicCounts(sample, movie) {
         return []
       return [[n, (text) => (' ' + normalize(text) + ' ').includes(' ' + first + ' ')]]
     })
-  const rules = [...groups.map(([label, re]) => [label, (text) => re.test(text)]), ...cast]
-  return rules
+  return [...groups.map(([label, re]) => [label, (text) => re.test(text)]), ...cast]
+}
+export function topicCounts(sample, movie) {
+  return topicRules(movie)
     .map(([label, test]) => ({ label, count: sample.filter(test).length }))
     .filter((t) => t.count > 1)
     .sort((a, b) => b.count - a.count)
@@ -236,7 +249,7 @@ export function supported(text, comment, season) {
 // Extractive alternative for simple first-person opinion clauses. MiniLM has
 // already chosen the passages. Keep only a short subject or event, dropping
 // the personal preamble, intensifiers, quoted dialogue, and extra clauses.
-function shortReaction(passage, season) {
+export function shortReaction(passage, season) {
   const clean = passage
     .replace(/^[\s,.:!]+|[\s,.!?]+$/g, '')
     .replace(/\b(?:really|absolutely|utterly|definitely|personally)\s+/gi, '')
