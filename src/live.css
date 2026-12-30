@@ -1,0 +1,198 @@
+.live .guideBanner {
+  background: radial-gradient(ellipse at 40% 0%, #372355, transparent 75%);
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 28px;
+}
+.identity > img {
+  width: 110px;
+  aspect-ratio: 2/3;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.identity .eyebrow {
+  margin: 0 0 12px;
+}
+.identity h1 {
+  font-size: clamp(26px, 3.5vw, 46px);
+  overflow-wrap: anywhere;
+}
+.identity .save {
+  margin-left: auto;
+}
+.live .note + .note,
+.live .retry {
+  margin-top: 24px;
+}
+.live .sources small {
+  line-height: 1.7;
+}
+.live .post {
+  margin-top: 16px;
+  display: flex;
+}
+.live .retry {
+  justify-content: space-between;
+}
+.progress {
+  color: #d9c8ff;
+  background: #1e182b;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-top: 22px;
+  padding: 22px;
+  border-radius: 15px;
+  font-size: 15px;
+}
+.progress svg {
+  animation: spin 1.5s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.external:first-child {
+  margin-top: 0;
+}
+.live .setup p + h2 {
+  margin-top: 30px;
+}
+.paste {
+  margin-top: 22px;
+  color: #d6c3ff;
+  font-size: 14px;
+}
+.paste summary {
+  cursor: pointer;
+}
+.paste textarea {
+  border: 1px solid var(--line);
+  background: #191922;
+  padding: 14px;
+  width: 100%;
+  font: inherit;
+  color: white;
+  border-radius: 10px;
+  min-height: 94px;
+  resize: vertical;
+}
+.external img {
+  background: #252232;
+}
+@media (max-width: 600px) {
+  .identity {
+    gap: 12px;
+  }
+  .identity > img {
+    width: 62px;
+  }
+  .identity .save {
+    width: 35px;
+    height: 35px;
+  }
+  .identity p {
+    font-size: 13px;
+  }
+  .identity h1 {
+    font-size: 23px;
+  }
+  .live .retry {
+    flex-direction: column;
+  }
+}
+.seasonPickers {
+  display: flex;
+  gap: 14px;
+  margin: 18px 0 24px;
+  flex-wrap: wrap;
+}
+.seasonPickers label {
+  display: grid;
+  flex: 1 1 145px;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 580;
+  color: #cfcbdc;
+}
+.seasonPickers select {
+  color: white;
+  background: #1a1926;
+  font: inherit;
+  padding: 13px 10px;
+  border: 1px solid #ffffff30;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.seasonPickers select:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.episodeList {
+  margin: 16px 0;
+}
+.episodeList .paste {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.episodeList .paste summary {
+  display: list-item;
+  padding: 13px 0;
+  cursor: pointer;
+  font-weight: 550;
+  line-height: 1.5;
+}
+.episodeList summary:before {
+  display: none;
+}
+.episodeList p {
+  line-height: 1.6;
+  color: #e4e1ea;
+}
+.episodeList .ref {
+  margin-bottom: 14px;
+}
+.provider {
+  font-size: 13px;
+  color: #aaa6ba;
+  margin-top: 30px;
+}
+.provider a {
+  color: #c7a3ff;
+}
+.page .seriesHeading {
+  margin: 24px 0 30px;
+  flex-wrap: wrap;
+}
+.page .seriesHeading h1 {
+  margin: 0;
+}
+@media (min-width: 701px) and (max-width: 1250px) {
+  .wrap.bar {
+    gap: 20px;
+  }
+  .bar nav {
+    gap: 18px;
+  }
+  .bar nav svg {
+    display: none;
+  }
+  .bar .search kbd {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .page .seriesHeading h1 {
+    font-size: 26px;
+  }
+  .page .seriesHeading .secondary {
+    padding: 10px;
+    font-size: 13px;
+  }
+  .bar nav {
+    gap: 2px;
+  }
+}

@@ -1,0 +1,83 @@
+.connections {
+  padding-top: 34px;
+}
+.connections a.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+.connections h1 {
+  font-size: clamp(30px, 4vw, 46px);
+  margin-top: 24px;
+}
+.connections section {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: clamp(18px, 3vw, 30px);
+  background: #15151e;
+  margin: 22px 0;
+}
+.connections strong {
+  display: inline-flex;
+  color: #ccafff;
+  font-size: 15px;
+  gap: 8px;
+  margin-top: 16px;
+}
+.connections h3,
+.credentials {
+  margin-top: 26px;
+}
+.connections .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  margin: 20px 0;
+}
+.connections summary {
+  cursor: pointer;
+  font-weight: 620;
+  color: #dfd3ff;
+}
+.connections label,
+.connections input:not([type='checkbox']) {
+  display: block;
+  width: 100%;
+  font-size: 14px;
+}
+.connections input:not([type='checkbox']) {
+  background: #0c0c13;
+  padding: 13px;
+  border-radius: 10px;
+  border: 1px solid #ffffff28;
+  margin-top: 8px;
+}
+.connections form {
+  display: grid;
+  gap: 16px;
+}
+.connections form button {
+  justify-self: start;
+}
+.connections label.confirm {
+  display: flex;
+  gap: 10px;
+  align-items: start;
+  color: #ded7ed;
+  line-height: 1.5;
+}
+.connections .confirm input {
+  margin-top: 4px;
+  accent-color: var(--purple);
+}
+.connections small {
+  line-height: 1.6;
+}
+.connections p.feedback {
+  background: #242038;
+  border-radius: 10px;
+  padding: 15px;
+  margin-top: 20px;
+}

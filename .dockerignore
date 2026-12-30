@@ -1,0 +1,11 @@
+*
+!src/
+!public/
+!engine/
+!package.json
+!package-lock.json
+!index.html
+!vite.config.mjs
+!tsconfig.json
+!sources.mjs
+!server.mjs

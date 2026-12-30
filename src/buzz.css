@@ -1,0 +1,330 @@
+.status .buzzJump {
+  gap: 5px;
+  color: #d5bfff;
+  font-weight: 600;
+}
+.status .buzzJump svg {
+  width: 16px;
+  height: 16px;
+}
+.status .buzzJump + button {
+  margin-left: 9px;
+}
+.buzz {
+  scroll-margin-top: 105px;
+  outline: none;
+}
+.buzzHeading,
+.buzzSwitch,
+.buzzTopic {
+  display: flex;
+  align-items: center;
+}
+.buzzHeading {
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.buzzSwitch {
+  border: 1px solid var(--line);
+  background: #15141e;
+  border-radius: 12px;
+  padding: 4px;
+  gap: 2px;
+}
+.buzzSwitch button {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 8px 15px;
+  border-radius: 8px;
+}
+.buzzSwitch button:hover {
+  color: white;
+}
+.buzzSwitch button[aria-pressed='true'] {
+  background: #392958;
+  color: #e2d3ff;
+  box-shadow: inset 0 0 0 1px #aa82ff40;
+}
+.buzzIntro {
+  color: #c9c8d3;
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 9px 0 17px;
+  overflow-wrap: anywhere;
+}
+.buzzIntro b {
+  color: #f6f2ff;
+  font-weight: 600;
+}
+.buzzDigest {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 26px;
+  overflow-wrap: anywhere;
+}
+.buzzDigest small {
+  line-height: 1.6;
+  margin-top: 0;
+}
+.buzzActivity,
+.buzzKind {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #cbb3ff;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.buzzActivity svg,
+.buzzKind svg {
+  width: 17px;
+  height: 17px;
+}
+.busyBuzz {
+  animation: spin 1.3s linear infinite;
+}
+.buzzActivity button {
+  margin-left: auto;
+  font-weight: 650;
+}
+.buzzNote {
+  --signal: #c2a2ff;
+  background: linear-gradient(110deg, #1c1928, #15151e 72%);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  padding: clamp(15px, 2.2vw, 22px);
+}
+.buzzNote.meme {
+  --signal: #ffce7d;
+}
+.buzzNote.discussion {
+  --signal: #87d9c9;
+}
+.buzzKind {
+  color: var(--signal);
+  font-weight: 650;
+  font-size: 13px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.buzzKind span {
+  font-size: 11px;
+  font-weight: 500;
+  color: #bcb9cb;
+  margin-left: auto;
+}
+.buzzNote h3 {
+  font-size: clamp(17px, 2vw, 20px);
+  line-height: 1.32;
+}
+.buzzNote p {
+  font-size: 15px;
+  color: #dfddea;
+  line-height: 1.65;
+}
+.buzzNote details summary {
+  cursor: pointer;
+  color: #c7acff;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.buzzNote blockquote {
+  font-size: 14px;
+  line-height: 1.58;
+  margin: 14px 0;
+  color: #c8c6d2;
+  padding: 4px 14px;
+}
+.buzzNote .buzzCredit {
+  font-size: 12px;
+  margin-top: 8px;
+}
+.buzzCredit a svg {
+  height: 13px;
+  width: 13px;
+  vertical-align: middle;
+}
+.buzzSearch {
+  margin: 0 0 14px;
+}
+.buzzSearch h3 {
+  font-size: 17px;
+}
+.buzzIntro + .buzzDigest .buzzActivity {
+  color: #cbb5f4;
+}
+@media (prefers-reduced-motion: reduce) {
+  .busyBuzz {
+    animation: none;
+  }
+}
+.buzzGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.buzzTopic {
+  --tint: #ffae83;
+  gap: 14px;
+  position: relative;
+  padding: 16px 42px 16px 16px;
+  min-height: 85px;
+  background: #16161e;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  transition:
+    background 0.18s,
+    border-color 0.18s;
+}
+.buzzTopic:nth-child(2) {
+  --tint: #ffcf73;
+}
+.buzzTopic:nth-child(3) {
+  --tint: #be9cff;
+}
+.buzzTopic:nth-child(4) {
+  --tint: #75d6c5;
+}
+.buzzTopic:nth-child(5) {
+  --tint: #ffa1cb;
+}
+.buzzTopic:nth-child(6) {
+  --tint: #8db7ff;
+}
+.buzzTopic:hover,
+.buzzTopic:focus-within {
+  border-color: #b790ff70;
+  background: #201d2a;
+}
+.buzzIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  color: var(--tint);
+  background: color-mix(in srgb, var(--tint) 12%, transparent);
+}
+.buzzIcon svg {
+  width: 22px;
+  height: 22px;
+}
+.buzzText {
+  min-width: 0;
+  flex: 1;
+}
+.buzzText a {
+  font-family: var(--display);
+  font-weight: 780;
+  font-size: 16px;
+  letter-spacing: -0.025em;
+  line-height: 1.35;
+  text-decoration: none;
+  color: #f5f3fc;
+}
+.buzzText a:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 15px;
+}
+.buzzText a svg {
+  position: absolute;
+  right: 17px;
+  top: calc(50% - 9px);
+  color: #aba6b8;
+  width: 18px;
+  height: 18px;
+}
+.buzzTopic:hover a svg {
+  color: var(--tint);
+}
+.buzzText small {
+  margin: 4px 0 0;
+  line-height: 1.4;
+}
+.buzzPick {
+  margin: 1px 0 -4px;
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  color: #ceafff;
+}
+.buzzPick select {
+  display: block;
+  appearance: none;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  padding: 5px 21px 5px 0;
+  max-width: 100%;
+}
+.buzzPick select:focus-visible {
+  outline: 2px solid var(--accent);
+  border-radius: 4px;
+}
+.buzzPick option {
+  background: #191821;
+  color: white;
+}
+.buzzPick svg {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 15px;
+  height: 15px;
+  pointer-events: none;
+}
+.buzzHelp {
+  line-height: 1.5;
+  margin-top: 12px;
+}
+@media (max-width: 720px) {
+  .buzzGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .buzzTopic {
+    padding: 12px 38px 12px 13px;
+    min-height: 72px;
+    gap: 12px;
+  }
+  .buzzIcon {
+    width: 37px;
+    height: 37px;
+    border-radius: 11px;
+  }
+  .buzzText a {
+    font-size: 15px;
+  }
+  .buzzText small,
+  .buzzHelp {
+    font-size: 12px;
+  }
+  .buzzSwitch button {
+    padding: 8px 12px;
+  }
+  .buzzIntro {
+    font-size: 14px;
+  }
+}
+@media (max-width: 540px) {
+  .status:has(.buzzJump) span {
+    flex: 1 0 calc(100% - 40px);
+  }
+  .status .buzzJump {
+    margin: 5px auto 0 0;
+  }
+  .status .buzzJump + button {
+    margin: 5px 0 0;
+  }
+}

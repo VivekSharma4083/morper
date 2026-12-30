@@ -1,0 +1,531 @@
+[
+  {
+    "id": "endgame",
+    "title": "Avengers: Endgame",
+    "year": "2019",
+    "time": "3h 1m",
+    "genre": "Action, Sci-Fi",
+    "rating": "PG-13",
+    "alias": "Marvel MCU avengers 4",
+    "wiki": "Avengers: Endgame",
+    "thread": "movies/bgnl7y",
+    "reaction": "One viewer reads Steve’s ending as a new timeline, much like the one Loki creates by escaping with the Tesseract. That still leaves the question of how Steve made it back.",
+    "intro": "The surviving Avengers regroup in a changed world for one last chance to set things right.",
+    "poster": "or06FN3Dka5tukK1e9sl16pB3iy",
+    "backdrop": "7RyHsO4yDXtBv1zUU3mTpHeQ0d5",
+    "setup": "The Infinity Stones govern space, time, reality, power, mind and soul. In the wrong hands, a single gesture can change life across the universe.",
+    "plot": "Five years after the Snap, Scott Lang returns from a realm where only hours passed for him. Tony works out how to navigate time. The team splits up to borrow the Stones from earlier adventures. Natasha dies securing the Soul Stone so Clint can go home to his family.",
+    "ending": "Bruce brings back everyone who vanished. A past version of Thanos follows the team home and attacks. Tony takes the Stones and snaps the invading army away, at the cost of his life. Steve returns the Stones, stays in the past with Peggy and eventually hands Sam his shield.",
+    "people": [
+      [
+        "Tony Stark",
+        "A compulsive problem solver. Becoming a father gives him a reason to refuse the mission and makes his final decision hurt."
+      ],
+      [
+        "Steve Rogers",
+        "A soldier who holds the group together. He finally allows himself a life outside the job."
+      ],
+      [
+        "Natasha Romanoff",
+        "The Avengers are her chosen family. Her bond with Clint turns the choice on Vormir into a fight to save the other person."
+      ],
+      [
+        "Thor",
+        "Grief and shame have swallowed his confidence. His mother helps him separate failure from unworthiness."
+      ],
+      [
+        "Bruce Banner",
+        "He has made peace with the Hulk. His durability lets him use the Stones when almost nobody else could."
+      ],
+      ["Thanos", "The younger warlord sees his own death and decides to replace the entire universe."],
+      ["Clint Barton", "Losing his family makes him ruthless. Natasha never stops seeing her friend."],
+      ["Scott Lang", "An enthusiastic outsider whose accidental survival makes the whole plan possible."]
+    ],
+    "meme": [
+      "I love you 3000",
+      "Morgan’s bedtime exaggeration becomes a farewell from Tony. Fans use the number as shorthand for affection and grief."
+    ],
+    "theory": "Did Steve live in a branch timeline? The film explains that changing the past creates branches, but leaves his exact trip back to the bench off screen.",
+    "prompt": "Is passing the shield to Sam the right ending for Steve, or should he have stayed to help rebuild?",
+    "quiz": [
+      "Who brings back the missing half of the universe?",
+      "Bruce Banner",
+      "Tony Stark",
+      "Steve Rogers"
+    ]
+  },
+  {
+    "id": "oppenheimer",
+    "title": "Oppenheimer",
+    "year": "2023",
+    "time": "3h",
+    "genre": "Drama, History",
+    "rating": "R",
+    "alias": "Christopher Nolan",
+    "wiki": "Oppenheimer (film)",
+    "thread": "OppenheimerMovie/155buvk",
+    "reaction": "Viewers connect the final conversation to the earlier fear of igniting the atmosphere. In that reading, the catastrophe spreads through politics and weapons stockpiles instead of physics.",
+    "intro": "A physicist leads a secret wartime project and spends the rest of his life reckoning with what he helped create.",
+    "poster": "8Gxv8gSFCU0XGDykEGv7zR1n2ua",
+    "backdrop": "fm6KqXpk3M2HVveHwCrBSSBaO0V",
+    "setup": "This is a historical drama. The color sequences follow Robert’s subjective experience. The black-and-white strand centers on Lewis Strauss and a later Senate hearing.",
+    "plot": "At Los Alamos, J. Robert Oppenheimer gathers scientists to develop a nuclear weapon before Nazi Germany can. Germany surrenders before the Trinity test. The test succeeds, and the US drops bombs on Hiroshima and Nagasaki.",
+    "ending": "After the war, Oppenheimer’s opposition to the hydrogen bomb and old political ties help his enemies strip his security clearance. Lewis Strauss later loses a cabinet confirmation fight. A conversation with Einstein reveals Oppenheimer fears they started a chain reaction of nuclear rivalry.",
+    "people": [
+      [
+        "J. Robert Oppenheimer",
+        "A charismatic organizer who craves intellectual freedom and influence. He struggles with what those ambitions made possible."
+      ],
+      [
+        "Lewis Strauss",
+        "Proud, politically adept and deeply sensitive to slights. He sees a personal enemy in Oppenheimer."
+      ],
+      [
+        "Kitty Oppenheimer",
+        "A sharp, fiercely protective partner who challenges Robert’s willingness to endure humiliation."
+      ],
+      ["Leslie Groves", "A pragmatic general who bets on Robert’s ability to unite competing minds."],
+      [
+        "Jean Tatlock",
+        "A psychiatrist and former lover whose political ties become ammunition in the hearing."
+      ]
+    ],
+    "meme": [
+      "Barbenheimer",
+      "A candy-pink comedy and a somber historical drama opened on the same day. The joke became a real double-feature ritual, complete with costume changes."
+    ],
+    "theory": "One reading treats the hearing as a punishment Robert welcomes to ease his guilt. Kitty’s anger challenges whether private suffering can count as accountability.",
+    "prompt": "Why do you think Nolan saves the rest of the conversation with Einstein for the end?",
+    "quiz": ["What was the code name for the first nuclear test?", "Trinity", "Manhattan", "Gemini"]
+  },
+  {
+    "id": "across",
+    "title": "Spider-Man: Across the Spider-Verse",
+    "year": "2023",
+    "time": "2h 20m",
+    "genre": "Animation, Action",
+    "rating": "PG",
+    "alias": "Marvel Miles Morales spiderverse 2",
+    "wiki": "Spider-Man: Across the Spider-Verse",
+    "thread": "MCUTheories/140b6i3",
+    "reaction": "Fans ask whether Tony Stark could fill the police captain’s role for the MCU’s Peter. Others question whether Miguel’s pattern applies to every Peter in the first place.",
+    "intro": "Miles Morales races through the multiverse, where a team of Spider-People challenges what it means to be a hero.",
+    "poster": "8Vt6mWEReuy4Of61Lnj5Xj704m8",
+    "backdrop": "4HodYYKEIsGOdinkGi2Ucz6X9i0",
+    "setup": "Different universes have their own Spider-People. A visitor can glitch outside their home reality. Miles wants someone who understands both his powers and the pressure at home.",
+    "plot": "Gwen reconnects with Miles while tracking the Spot, who turns his portal powers into a threat across dimensions. Miguel O’Hara runs a society of Spider-People and believes certain losses must happen in each universe. Miles learns that his father is next.",
+    "ending": "Miles refuses to sacrifice his dad. A machine sends him to the dimension his spider came from, Earth-42. There he meets a version of himself who became the Prowler. Gwen assembles a rescue team just as the movie cuts to black.",
+    "people": [
+      [
+        "Miles Morales",
+        "Inventive and stubborn. He wants Gwen’s trust, his parents’ respect and the freedom to save everyone."
+      ],
+      [
+        "Gwen Stacy",
+        "A guarded drummer hiding a painful loss. Loyalty to Miguel costs her Miles’s trust."
+      ],
+      ["Miguel O’Hara", "A grieving leader whose need for control turns him against Miles."],
+      [
+        "The Spot",
+        "A humiliated scientist who wants Miles to take him seriously. His powers grow with his resentment."
+      ],
+      ["Hobie Brown", "An anarchist who quietly equips his friends to break the rules he distrusts."]
+    ],
+    "meme": [
+      "It’s a canon event",
+      "People use Miguel’s rule to joke about letting a friend make an embarrassing, apparently unavoidable life choice."
+    ],
+    "theory": "Miguel may have mistaken a pattern for a law. Gwen’s father quitting the police offers a possible loophole, but does not settle what threatens a universe.",
+    "prompt": "If nobody could prove Miguel wrong in time, would you take Miles’s risk?",
+    "quiz": ["Where does the machine send Miles?", "Earth-42", "Earth-616", "Earth-65"]
+  },
+  {
+    "id": "interstellar",
+    "title": "Interstellar",
+    "year": "2014",
+    "time": "2h 49m",
+    "genre": "Sci-Fi, Drama",
+    "rating": "PG-13",
+    "alias": "Christopher Nolan",
+    "wiki": "Interstellar (film)",
+    "thread": "movies/2ljk71",
+    "reaction": "The score draws people in, but one viewer found the final hour exhausting because the music kept building long before the story reached its peak.",
+    "intro": "As Earth runs out of food, a former pilot leaves his children behind to search for a new home among the stars.",
+    "poster": "gEU2QniE6E77NI6lCU6MxlNBvIx",
+    "backdrop": "xJHokMbljvjADYdit5fK5VQsXEG",
+    "setup": "Earth’s crops are failing. Two ideas matter here. A wormhole can connect distant places, and time can pass at different rates for people in different gravitational fields.",
+    "plot": "A gravitational message leads Cooper and his daughter Murph to NASA. Cooper joins a mission through a wormhole to find a habitable planet. Near a black hole, a short trip costs the crew twenty-three years back home. A stranded astronaut falsifies his planet’s data and tries to escape.",
+    "ending": "Cooper falls into the black hole and enters a structure that lets him reach Murph’s room across time. He sends quantum data through her watch. Murph solves the gravity problem, enabling humanity to leave Earth. After a brief reunion with his elderly daughter, Cooper sets out to find Brand.",
+    "people": [
+      [
+        "Cooper",
+        "Pilot and widowed father. His instinct to explore clashes with his promise to come home."
+      ],
+      [
+        "Murph",
+        "A relentless scientist whose anger at her father coexists with faith in the clues he left behind."
+      ],
+      ["Amelia Brand", "A biologist willing to admit love influences her judgment about where to land."],
+      [
+        "Dr. Mann",
+        "An admired explorer whose terror of dying alone overwhelms his commitment to the mission."
+      ],
+      ["TARS", "A blunt, adjustable-humor robot who earns Cooper’s absolute trust."]
+    ],
+    "meme": [
+      "Years on Miller’s planet",
+      "The enormous time difference makes a short delay equivalent to years elsewhere. Fans convert ordinary waits into absurd amounts of Earth time."
+    ],
+    "theory": "The ghost is Cooper, but who built the structure? Cooper believes distant human descendants gave him a way to act. The film leaves how they first survived as a time loop.",
+    "prompt": "Did the scene with the video messages change how you felt about Cooper leaving?",
+    "quiz": ["How does Cooper transmit the data to Murph?", "A watch hand", "A radio beacon", "A piano"]
+  },
+  {
+    "id": "batman",
+    "title": "The Batman",
+    "year": "2022",
+    "time": "2h 56m",
+    "genre": "Crime, Action",
+    "rating": "PG-13",
+    "alias": "DC Gotham",
+    "wiki": "The Batman (film)",
+    "thread": "DCEUleaks/t6d3uc",
+    "reaction": "One viewer thought Bruce lost consciousness too often. It raises an interesting question about how vulnerable a believable Batman should be.",
+    "intro": "A killer leaves a trail of clues for Gotham’s masked detective, pulling him into the city’s oldest secrets.",
+    "poster": "74xTEgt7R36Fpooo50r9T25onhq",
+    "backdrop": "b0PlSFdDwbyK0cf5RxwDpaOJQvQ",
+    "setup": "This Gotham starts a separate continuity. Bruce is in his second year behind the mask. Most police distrust him, and Jim Gordon is his way into crime scenes.",
+    "plot": "The Riddler murders Gotham officials and leaves puzzles for Batman. Working with Gordon and Selina Kyle, Bruce uncovers a stolen public fund and learns that crime boss Carmine Falcone has been running the city through compromised officials.",
+    "ending": "Riddler kills Falcone and reveals he considered Batman a partner. His followers attack a shelter after bombs flood Gotham. Hearing his own language of vengeance from an attacker, Bruce changes course. He leads survivors to safety with a flare and accepts that Gotham also needs hope.",
+    "people": [
+      [
+        "Bruce Wayne",
+        "A withdrawn young detective. He is so focused on frightening criminals that he barely sees the people he means to protect."
+      ],
+      [
+        "Selina Kyle",
+        "A wary survivor searching for a friend. Her anger at Falcone tests Bruce’s rule against killing."
+      ],
+      ["Jim Gordon", "An honest lieutenant who trusts Batman enough to risk his career."],
+      [
+        "Edward Nashton",
+        "An aggrieved orphan who turns real corruption into an excuse for mass violence."
+      ],
+      [
+        "Oswald Cobblepot",
+        "Falcone’s calculating lieutenant. He spots a linguistic clue the detectives miss."
+      ]
+    ],
+    "meme": [
+      "The Spanish lesson",
+      "The Penguin mocks Batman and Gordon’s Spanish while being interrogated. The joke is that a mobster gets to grade the world’s greatest detective."
+    ],
+    "theory": "Riddler reads Batman’s actions as an invitation. Does the film suggest that Bruce inspired him, or that he simply saw what he wanted to see?",
+    "prompt": "Which tells you more about this Batman, the opening subway fight or the flare in the flood?",
+    "quiz": [
+      "Who helps investigate the murders from inside the police?",
+      "Jim Gordon",
+      "Alfred Pennyworth",
+      "Carmine Falcone"
+    ]
+  },
+  {
+    "id": "deadpool",
+    "title": "Deadpool & Wolverine",
+    "year": "2024",
+    "time": "2h 8m",
+    "genre": "Action, Comedy",
+    "rating": "R",
+    "alias": "Marvel MCU X-Men Deadpool 3",
+    "wiki": "Deadpool & Wolverine",
+    "thread": "MarvelStudiosSpoilers/1ec1gqy",
+    "reaction": "One reaction focuses on the balance between the leads. A viewer who came for a two-hander felt Wade still dominated the movie.",
+    "intro": "Wade Wilson recruits a reluctant Wolverine from another world to save the people he loves.",
+    "poster": "8cdWjvZQUExUUTzyp4t6EDMubfO",
+    "backdrop": "dvBCdCohwWbsP5qAaglOXagDMtk",
+    "setup": "Different versions of one person can live in different timelines. The Time Variance Authority monitors those branches. Wade also knows he’s in a movie and talks to the audience.",
+    "plot": "A time bureaucrat tells Wade his world is dying because its anchor, Logan, died. Wade searches other timelines for a replacement. He finds a Wolverine haunted by the loss of his X-Men, and both are dumped in a wasteland ruled by Cassandra Nova.",
+    "ending": "The pair escape with help from displaced heroes. Cassandra tries to erase timelines with a machine called the Time Ripper. Wade and Logan share the lethal energy and survive. Wade’s world stabilizes, and Logan finds a seat at his dinner table.",
+    "people": [
+      ["Wade Wilson", "A compulsive joker whose real fear is being useless to his friends."],
+      [
+        "Logan",
+        "A bitter survivor who expects rejection. Wade gives him another chance to protect a family."
+      ],
+      ["Cassandra Nova", "Charles Xavier’s immensely powerful twin who treats other minds like toys."],
+      ["Mr. Paradox", "An impatient bureaucrat who would rather erase a dying world ahead of schedule."],
+      ["Laura", "A young fighter who knew a different Logan. Her faith reaches this one too."]
+    ],
+    "meme": [
+      "Gambit’s accent",
+      "Channing Tatum finally gets to play a hero whose solo movie stalled. His famously thick delivery turns the long road to the screen into part of the joke."
+    ],
+    "theory": "The fading timeline can be read as a farewell to the Fox era of Marvel films. Saving it suggests affection for those imperfect movies alongside the jokes.",
+    "prompt": "Which returning character felt like they actually got closure?",
+    "quiz": [
+      "What does Paradox call the being holding a timeline together?",
+      "An anchor being",
+      "A Nexus guard",
+      "A Watcher"
+    ]
+  },
+  {
+    "id": "dune2",
+    "title": "Dune: Part Two",
+    "year": "2024",
+    "time": "2h 46m",
+    "genre": "Sci-Fi, Adventure",
+    "rating": "PG-13",
+    "alias": "Dune 2 Arrakis",
+    "wiki": "Dune: Part Two",
+    "thread": "dune/1b4owm9",
+    "reaction": "Readers disagree about the changes to Chani. One missed the book’s ending, while another felt the film made the romance strong enough for Paul’s choice to hurt.",
+    "intro": "Paul Atreides unites with Chani and the Fremen on a warpath of revenge against the conspirators who destroyed his family.",
+    "poster": "1pdfLvkbY9ohJlCjQH2CZjjYVvJ",
+    "backdrop": "",
+    "setup": "Arrakis is the only source of spice, which makes interstellar travel possible. Whoever controls the desert controls the empire’s most valuable resource. The Fremen have lived there for generations under outside rule.",
+    "plot": "Paul and Jessica find shelter among the Fremen. Jessica becomes a Reverend Mother and cultivates belief in her son as a messiah. Paul earns the name Muad’Dib, rides a sandworm and falls in love with Chani. Together they cripple Harkonnen spice production. Paul fears his visions of a holy war and avoids going south.",
+    "ending": "After an attack forces the issue, Paul drinks the Water of Life and sees possible futures. He embraces the prophecy, defeats the Emperor’s forces and kills Feyd-Rautha in a duel. He claims the throne and proposes a political marriage to Princess Irulan. The Great Houses refuse him. Paul sends his fighters to war while Chani leaves alone.",
+    "people": [
+      [
+        "Paul Atreides",
+        "A gifted outsider torn between revenge and fear of becoming a tyrant. The more clearly he sees the future, the less he trusts anyone else to choose it."
+      ],
+      [
+        "Chani",
+        "A skeptical Fremen fighter. She loves Paul as an equal and sees faith in a foreign savior as a threat to her people’s freedom."
+      ],
+      [
+        "Lady Jessica",
+        "Paul’s mother, a calculating survivor. She turns Bene Gesserit teachings into a political weapon."
+      ],
+      [
+        "Stilgar",
+        "A practical desert leader whose affection for Paul hardens into absolute religious devotion."
+      ],
+      [
+        "Feyd-Rautha",
+        "The Baron’s ruthless nephew and Paul’s rival. He cares about the thrill of a worthy fight."
+      ],
+      [
+        "Princess Irulan",
+        "An astute observer trained by the Bene Gesserit. Her family position makes her central to the succession."
+      ],
+      [
+        "Baron Harkonnen",
+        "The architect of House Atreides’ fall. His family history connects him to Jessica in a way neither side expected."
+      ],
+      [
+        "Gurney Halleck",
+        "Paul’s fiercely loyal weapons teacher. He wants revenge and knows where the family hid its arsenal."
+      ]
+    ],
+    "meme": [
+      "Lisan al-Gaib!",
+      "Stilgar takes everything Paul does as proof of the prophecy, even denying it. The meme treats a tiny everyday achievement as a sign that the chosen one has arrived."
+    ],
+    "theory": "Could Paul have refused the war? His visions make his choices look inevitable. Chani’s resistance raises the possibility that his hunger for revenge narrowed the futures he was willing to consider.",
+    "prompt": "Why end on Chani’s face instead of Paul on the throne?",
+    "quiz": [
+      "Who keeps interpreting Paul’s actions as signs of the prophecy?",
+      "Stilgar",
+      "Gurney Halleck",
+      "Feyd-Rautha"
+    ]
+  },
+  {
+    "id": "infinity",
+    "title": "Avengers: Infinity War",
+    "year": "2018",
+    "time": "2h 29m",
+    "genre": "Action, Sci-Fi",
+    "rating": "PG-13",
+    "alias": "Marvel MCU avengers 3",
+    "wiki": "Avengers: Infinity War",
+    "thread": "marvelstudios/m6z8f3",
+    "reaction": "One defense of Quill is that losing the gauntlet might only have delayed Thanos. The next time, he could have attacked without giving the team a chance to regroup.",
+    "intro": "The Avengers and their allies face Thanos in a race to collect six stones that control the universe.",
+    "poster": "7WsyChQLEftFiDOVTGkv3hFpyyt",
+    "backdrop": "bOGkgRGdhrBYJSLpXaxhXVstddV",
+    "setup": "Six Infinity Stones control facets of reality. The Avengers are scattered, the Guardians operate far from Earth and a warlord named Thanos has been hunting the Stones through proxies.",
+    "plot": "Thanos attacks the Asgardian refugees and collects the Infinity Stones one by one. He sacrifices Gamora for the Soul Stone. On Titan, a plan to remove his gauntlet fails when Peter Quill learns of her death. Strange gives up the Time Stone to save Tony.",
+    "ending": "In Wakanda, Wanda destroys the Mind Stone and kills Vision at his request. Thanos rewinds time, takes the Stone and survives Thor’s attack long enough to snap his fingers. Half of all life turns to dust, including Peter Parker. Thanos watches the sunrise.",
+    "people": [
+      ["Thanos", "A zealot who mistakes his willingness to inflict pain for moral courage."],
+      [
+        "Gamora",
+        "His adopted daughter. She resists his mission and tries to protect her sister Nebula."
+      ],
+      ["Peter Quill", "A quick improviser whose grief for Gamora overwhelms his judgment."],
+      ["Doctor Strange", "A guarded strategist prepared to gamble on one possible future."],
+      [
+        "Wanda Maximoff",
+        "Her love for Vision turns the last line of defense into an impossible personal choice."
+      ],
+      ["Thor", "A grieving king who bets everything on a weapon powerful enough to kill Thanos."]
+    ],
+    "meme": [
+      "You should have gone for the head",
+      "Thor lands a seemingly decisive blow in the wrong place. The line became a comeback for an opponent who celebrates too soon."
+    ],
+    "theory": "Would stopping Quill have saved everyone? Strange saw only one winning future, but we never see exactly what defeated the team in the others.",
+    "prompt": "Why does Thanos get the quiet final scene that usually belongs to the hero?",
+    "quiz": ["What does Strange trade to keep Tony alive?", "Time Stone", "Mind Stone", "Space Stone"]
+  },
+  {
+    "id": "inception",
+    "title": "Inception",
+    "year": "2010",
+    "time": "2h 28m",
+    "genre": "Sci-Fi, Thriller",
+    "rating": "PG-13",
+    "alias": "Christopher Nolan",
+    "wiki": "Inception",
+    "thread": "TheBigPicture/1v40ijd",
+    "reaction": "Viewers arguing that Cobb is awake point to more than the ring. They also notice that his children look older and wear different clothes.",
+    "intro": "A thief who steals secrets through shared dreams takes a dangerous job that could finally bring him home.",
+    "poster": "oYuLEt3zVCKq57qu2F8dT7NIa6f",
+    "backdrop": "s3TBrRGB1iav7gFOCNx3H31MoES",
+    "setup": "In this world, several sleepers can enter a constructed dream. The dreamer hosts the space and the target’s subconscious populates it. Time feels longer inside.",
+    "plot": "Cobb and his team enter Robert Fischer’s dreams to plant the idea of breaking up his father’s empire. They build a kidnapping, a hotel con and a mountain raid inside one another. A projection of Cobb’s late wife Mal keeps sabotaging them.",
+    "ending": "Cobb reveals he once planted doubt in Mal’s mind to get her out of a shared dream. It persisted after waking and led to her death. He finally lets her projection go, retrieves Saito and returns to his children. His spinning top wobbles before a cut to black.",
+    "people": [
+      [
+        "Dom Cobb",
+        "A skilled thief desperate to get home. His guilt threatens every member of the team."
+      ],
+      ["Ariadne", "An inquisitive architect who sees the danger in Cobb’s private memories."],
+      ["Arthur", "The careful planner who must improvise when gravity disappears."],
+      ["Mal", "Cobb’s memory of his wife, shaped by his guilt and longing."],
+      [
+        "Robert Fischer",
+        "An isolated heir who longs for his father’s approval. That need gives the team a way in."
+      ]
+    ],
+    "meme": [
+      "We need to go deeper",
+      "Dreams nested inside dreams turned the line into a reaction to anything with increasingly ridiculous layers."
+    ],
+    "theory": "A popular theory uses Cobb’s wedding ring to tell dreams from reality. Another reading says his decision to leave the top spinning matters more than the answer.",
+    "prompt": "Would a definite answer about the top make the ending better?",
+    "quiz": ["Who designs the dream environments?", "Ariadne", "Saito", "Fischer"]
+  },
+  {
+    "id": "dune",
+    "title": "Dune",
+    "year": "2021",
+    "time": "2h 35m",
+    "genre": "Sci-Fi, Adventure",
+    "rating": "PG-13",
+    "alias": "Dune 1 Arrakis",
+    "wiki": "Dune (2021 film)",
+    "thread": "TrueFilm/uc95ts",
+    "reaction": "Some viewers wanted a bigger climax. A competing view is that Paul discovering he can change the future gives this chapter an ending of its own.",
+    "intro": "A young heir follows his family to the most valuable planet in the universe, where control of a rare resource comes at a brutal price.",
+    "poster": "d5NXSklXo0qyIYkgV94XAgMIckC",
+    "backdrop": "",
+    "setup": "This is the start of a new adaptation. Noble houses compete for the Emperor’s favor. A religious order called the Bene Gesserit shapes politics through training, marriages and carefully planted legends.",
+    "plot": "The Emperor orders Duke Leto to take over spice mining on Arrakis from House Harkonnen. Leto wants an alliance with the Fremen. The Emperor secretly backs a Harkonnen invasion, and a betrayal inside the household brings the shields down.",
+    "ending": "Leto dies trying to kill the Baron. Duncan dies protecting Paul and Jessica, who escape into the desert. Paul sees visions of a religious war fought in his name. After killing Jamis in a ritual duel, he joins the Fremen and meets Chani, the girl from his dreams.",
+    "people": [
+      ["Paul Atreides", "A serious young heir learning to distrust the futures he sees in dreams."],
+      [
+        "Lady Jessica",
+        "A Bene Gesserit adept who defied her order for love of Leto. She trains Paul in its methods."
+      ],
+      ["Duke Leto", "A respected ruler whose popularity alarms the Emperor."],
+      [
+        "Duncan Idaho",
+        "An adventurous swordsman who earns the Fremen’s respect and protects Paul like family."
+      ],
+      ["Chani", "A desert fighter who gives Paul practical help when he faces Jamis."],
+      ["Stilgar", "A Fremen leader who weighs the cost of sheltering outsiders."]
+    ],
+    "meme": [
+      "The pain box",
+      "Paul has to keep his hand inside a box that simulates agony. Fans replace its contents with trivial things they find unbearable."
+    ],
+    "theory": "The dreams show Jamis as a possible guide. One interpretation is that even their duel teaches Paul how to survive, so the vision comes true indirectly.",
+    "prompt": "Does the film feel complete when Paul walks into the desert, or does it stop just as the story begins?",
+    "quiz": ["What resource makes Arrakis so valuable?", "Spice", "Water", "Uranium"]
+  },
+  {
+    "id": "dark",
+    "title": "The Dark Knight",
+    "year": "2008",
+    "time": "2h 32m",
+    "genre": "Action, Crime",
+    "rating": "PG-13",
+    "alias": "DC Batman Christopher Nolan",
+    "wiki": "The Dark Knight",
+    "thread": "GAMETHEORY/1rcis9d",
+    "reaction": "The discussion asks whether the ferry passengers really face a prisoner’s dilemma. Does the Joker understand their incentives if he underestimates their refusal to kill?",
+    "intro": "Batman and Gotham’s new district attorney take on organized crime until the Joker turns their own rules against them.",
+    "poster": "qJ2tW6WMUDux911r6m7haRef0WH",
+    "backdrop": "nMKdUUepR0i5zn0y1T4CsSB5chy",
+    "setup": "This is the middle film of Christopher Nolan’s trilogy. Gotham is trying to replace mob rule with public institutions. Batman operates outside the law and needs allies inside it.",
+    "plot": "Batman, Gordon and district attorney Harvey Dent squeeze Gotham’s mob. The Joker attacks the city’s faith in them. He engineers a choice between saving Dent and Rachel, switching the addresses. Rachel dies and Dent is horribly burned.",
+    "ending": "The passengers on two ferries refuse to blow each other up. Dent, consumed by grief, hunts those he blames and threatens Gordon’s son. Batman saves the boy but Dent falls to his death. Batman takes the blame for Dent’s crimes to preserve the city’s faith in him.",
+    "people": [
+      ["Bruce Wayne", "A disciplined vigilante who hopes Dent can make Batman unnecessary."],
+      [
+        "Harvey Dent",
+        "A courageous prosecutor whose faith in fairness curdles into fixation on chance."
+      ],
+      ["The Joker", "A theatrical manipulator determined to prove that anyone can be corrupted."],
+      ["Rachel Dawes", "A principled lawyer who loves Harvey and doubts Bruce can give up the mask."],
+      [
+        "Jim Gordon",
+        "A devoted officer whose compromises inside a corrupt department put his family at risk."
+      ]
+    ],
+    "meme": [
+      "Why so serious?",
+      "The Joker pairs his catchphrase with conflicting stories about his scars. It became a way to tease someone for taking a small thing too seriously."
+    ],
+    "theory": "The Joker claims to improvise, but his intricate traps suggest that chaos is a carefully rehearsed performance.",
+    "prompt": "If the ferry passengers proved the Joker wrong, why did Batman and Gordon still think Gotham needed a lie?",
+    "quiz": ["Which official becomes Two-Face?", "Harvey Dent", "Jim Gordon", "Lucius Fox"]
+  },
+  {
+    "id": "home",
+    "title": "Spider-Man: No Way Home",
+    "year": "2021",
+    "time": "2h 28m",
+    "genre": "Action, Adventure",
+    "rating": "PG-13",
+    "alias": "Marvel MCU spiderman 3",
+    "wiki": "Spider-Man: No Way Home",
+    "thread": "MarvelStudiosSpoilers/rh149z",
+    "reaction": "Several fans see the ending as a chance to put Peter back on the streets of New York. One hopes that opens the door to a team-up with Daredevil.",
+    "intro": "Peter Parker turns to Doctor Strange when his secret identity becomes public and the fallout reaches his closest friends.",
+    "poster": "1g0dhYtq4irTY1GPXvft6k4YLjm",
+    "backdrop": "14QbnygCuTO0vl7CAFmPf1fgZfV",
+    "setup": "This is Tom Holland’s Peter Parker. He balances school with public superhero duties. Doctor Strange is a sorcerer he knows through the Avengers.",
+    "plot": "A spell meant to hide Peter’s identity pulls in visitors from other universes who know Spider-Man’s name. Peter tries to cure the villains before sending them back. Green Goblin turns on him and kills Aunt May.",
+    "ending": "Two other Peter Parkers help finish the cures. One saves MJ from a fall and another stops Peter from killing Goblin. To seal the multiverse, Peter asks Strange to make everyone forget him. He chooses not to reintroduce himself to MJ and Ned and starts again alone.",
+    "people": [
+      [
+        "Peter Parker",
+        "Eager to fix everything himself. His compassion survives a devastating personal loss."
+      ],
+      ["MJ", "A perceptive skeptic who trusts Peter and wants a say in the risks they take."],
+      ["Ned Leeds", "Peter’s loyal friend with an unexpected knack for portals."],
+      ["Norman Osborn", "A brilliant, frightened man sharing his body with the cruel Green Goblin."],
+      ["Doctor Strange", "A pragmatic mentor who thinks Peter is risking too many lives."],
+      ["Aunt May", "Peter’s moral compass. She insists that even dangerous strangers deserve help."]
+    ],
+    "meme": [
+      "Spider-Man pointing",
+      "An old cartoon image of identical Spider-Men accusing each other takes on a new meaning when three actors share the same mask."
+    ],
+    "theory": "The final spell leaves a puzzle about photos and records. The movie shows the emotional cost clearly but leaves its effect on paperwork open.",
+    "prompt": "Was Peter protecting MJ by walking away, or breaking a promise he had no right to break?",
+    "quiz": [
+      "Who opens the portals that bring the other Peters to MJ?",
+      "Ned Leeds",
+      "Happy Hogan",
+      "Aunt May"
+    ]
+  }
+]

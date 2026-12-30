@@ -1,0 +1,303 @@
+.status .memeJump {
+  color: #ffce7d;
+}
+.memeGallery {
+  scroll-margin-top: 105px;
+  outline: none;
+  overflow-wrap: anywhere;
+}
+.memeHead,
+.memeControls,
+.memeFoot,
+.memeViewer > div,
+.memeFoot span,
+.memeCredit {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.memeHead,
+.memeFoot,
+.memeViewer > div {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.memeHead {
+  margin-bottom: 16px;
+}
+.memeHead h2 svg {
+  color: #ffce7d;
+}
+.memeControls span {
+  color: var(--muted);
+  margin-right: 6px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.memePreparing svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  color: #cbb3ff;
+}
+.memeControls button,
+.memeViewer button,
+.memeImage span {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #1d1c28;
+  border: 1px solid var(--line);
+}
+.memeControls button:hover,
+.memeViewer button:hover,
+.memeImage:hover span {
+  background: #392958;
+  border-color: #af88ff80;
+}
+.memeCard {
+  display: grid;
+  grid-template-columns: minmax(0, 45%) minmax(0, 1fr);
+  background: linear-gradient(145deg, #201d2a, #16161e);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.memeImage,
+.missingMeme {
+  position: relative;
+  background: #060609;
+  min-height: 260px;
+}
+.memeImage {
+  cursor: zoom-in;
+}
+.memeImage:focus-visible {
+  outline-offset: -4px;
+}
+.memeImage img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  max-height: 420px;
+  object-fit: contain;
+}
+.memeImage span {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  background: #08080eaa;
+  box-shadow: 0 0 5px #08080e33;
+}
+@media (hover: hover) {
+  .memeImage:not(:hover):not(:focus-visible) span {
+    opacity: 0;
+  }
+}
+.memeImage span svg,
+.memeFoot svg,
+.memeCredit svg,
+.missingMeme button svg {
+  width: 16px;
+  height: 16px;
+}
+.memeNotes {
+  padding: clamp(18px, 2.2vw, 26px);
+}
+.memeNotes {
+  display: flex;
+  flex-direction: column;
+  min-height: 285px;
+}
+.memeNotes .memeProgress,
+.memeNotes .memeMessage {
+  margin: auto 0;
+  padding: 20px 0;
+}
+.memeProgress small,
+.memeNotes .memeWarning {
+  display: block;
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.memeNotes .retryVision {
+  color: #cab3ff;
+  font-size: 13px;
+  margin-top: 14px;
+  align-self: flex-start;
+}
+.retryVision svg {
+  width: 15px;
+  height: 15px;
+}
+.memeNotes h3 {
+  font-size: 22px;
+}
+.memeTopic {
+  color: #ffd698;
+  font-weight: 650;
+  font-size: 13px;
+  margin: 18px 0 5px;
+}
+.memeSource {
+  display: block;
+  color: #beb9d1;
+  margin-top: 5px;
+  font-size: 12px;
+}
+.memeSource a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.memeNotes p,
+.missingMeme p {
+  font-size: 15px;
+  line-height: 1.56;
+  color: #d8d6e2;
+  margin: 0;
+}
+.memeFoot {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+  padding-top: 15px;
+  color: #cbb3ff;
+  font-size: 12px;
+}
+.memeCredit {
+  font-size: 13px;
+  gap: 3px;
+  color: #ccc9d9;
+  text-decoration: none;
+}
+.memeCredit:hover {
+  color: white;
+  text-decoration: underline;
+}
+dialog.memeViewer {
+  width: min(94vw, 1000px);
+  max-width: 94vw;
+  padding: 0;
+  color: white;
+}
+.memeViewer > div {
+  margin-bottom: 8px;
+}
+.memeViewer img {
+  width: 100%;
+  max-width: 94vw;
+  max-height: calc(90dvh - 50px);
+  margin: auto;
+  object-fit: contain;
+}
+.missingMeme {
+  display: flex;
+  padding: 22px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  flex-direction: column;
+  gap: 12px;
+}
+.missingMeme button {
+  font-size: 13px;
+  color: #d5bfff;
+}
+.extraMeme {
+  margin-top: 14px;
+  font-size: 14px;
+}
+.extraMeme summary {
+  cursor: pointer;
+  color: #d5bfff;
+}
+.memeEmpty small {
+  display: block;
+  color: var(--muted);
+  line-height: 1.5;
+}
+@media (max-width: 660px) {
+  .memeCard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .memeImage {
+    min-height: 0;
+  }
+  .memeImage img {
+    position: static;
+    height: auto;
+    max-height: min(54dvh, 445px);
+    min-height: 160px;
+  }
+  .memeNotes {
+    display: flex;
+    flex-direction: column;
+    min-height: 285px;
+  }
+  .memeNotes .memeProgress,
+  .memeNotes .memeMessage {
+    margin: auto 0;
+    padding: 20px 0;
+  }
+  .memeProgress small,
+  .memeNotes .memeWarning {
+    display: block;
+    margin-top: 9px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .memeNotes .retryVision {
+    color: #cab3ff;
+    font-size: 13px;
+    margin-top: 14px;
+    align-self: flex-start;
+  }
+  .retryVision svg {
+    width: 15px;
+    height: 15px;
+  }
+  .memeNotes h3 {
+    font-size: 20px;
+  }
+  .memeHead h2 {
+    gap: 7px;
+  }
+  .memeControls {
+    gap: 4px;
+  }
+  .memeControls span {
+    margin-right: 2px;
+  }
+  .memeFoot {
+    row-gap: 12px;
+  }
+}
+@media (max-width: 380px) {
+  .memeHead h2 {
+    font-size: 17px;
+  }
+  .memeHead {
+    gap: 4px;
+  }
+  .memeControls button {
+    width: 33px;
+    height: 33px;
+  }
+  .memeHead h2 svg {
+    display: none;
+  }
+  .status:has(.memeJump) {
+    column-gap: 9px;
+    padding-inline: 10px;
+  }
+  .status:has(.memeJump) button {
+    font-size: 12px;
+  }
+}
