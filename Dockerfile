@@ -6,6 +6,8 @@ RUN curl -fsSL --retry 3 "$GGUF/SmolVLM-256M-Instruct-Q8_0.gguf" -o cloud.gguf &
     echo "2a31195d3769c0b0fd0a4906201666108834848db768af11de1d2cef7cd35e65  cloud.gguf" | sha256sum --check
 RUN curl -fsSL --retry 3 "$GGUF/mmproj-SmolVLM-256M-Instruct-Q8_0.gguf" -o cloud-projector.gguf && \
     echo "7e943f7c53f0382a6fc41b6ee0c2def63ba4fded9ab8ed039cc9e2ab905e0edd  cloud-projector.gguf" | sha256sum --check
+RUN curl -fsSL --retry 3 "https://huggingface.co/LiquidAI/LFM2.5-350M-GGUF/resolve/657e078c94084481950a2d555a941481f715536b/LFM2.5-350M-Q4_K_M.gguf" -o discussion.gguf && \
+    echo "7e6f72643caafc9a68256686638c4d7916f2cec76d1df478d4c3ddcd95a6aed4  discussion.gguf" | sha256sum --check
 RUN curl -fsSL --retry 3 https://github.com/ggml-org/llama.cpp/releases/download/b13759/llama-b13759-bin-ubuntu-x64.tar.gz -o /tmp/llama.tgz && \
     echo "4971de8851e40a2cc83d5ef77eac2f8757a36dfe4aea43cddb50bfc48c9b08f9  /tmp/llama.tgz" | sha256sum --check && \
     mkdir runtime && tar -xzf /tmp/llama.tgz --strip-components=1 -C runtime

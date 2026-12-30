@@ -32,6 +32,7 @@ await page.route('**/*', async (route) => {
     })
   }
   if (url.pathname === '/api/buzz') return route.fulfill({ json: { cards: [], unavailable: [] } })
+  if (url.pathname === '/api/threads') return route.fulfill({ json: { links: [], unavailable: false } })
   if (url.pathname === '/api/connections') return route.fulfill({ json: { configured: false } })
   if (url.pathname !== '/api/memes') return route.continue()
   const { explain } = route.request().postDataJSON()

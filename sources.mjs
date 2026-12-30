@@ -17,6 +17,7 @@ import { installed } from './engine/local-writer.mjs'
 import { createMemes } from './engine/memes.mjs'
 import { createBuzz } from './engine/buzz.mjs'
 import { createThreadIndex } from './engine/thread-index.mjs'
+import { summarizeComments } from './engine/comment-digest.mjs'
 
 function isLocal(req) {
   const host = req.headers.host
@@ -97,7 +98,12 @@ export function api(env) {
   const cache = cached(40, 1800000)
   const buzz = createBuzz(env)
   const memes = createMemes(env)
-  const threadIndex = createThreadIndex()
+  const threadIndex = createThreadIndex(
+    fetch,
+    env.MORPER_LOCAL_WRITER === 'off'
+      ? (...args) => summarizeComments(...args, { write: async () => null })
+      : summarizeComments,
+  )
   const connection = env.MORPER_PUBLIC === '1' ? { current: () => ({}) } : redditConnection(env)
   return async (req, res) => {
     const { pathname, searchParams } = new URL(req.url, 'http://localhost')
@@ -124,8 +130,15 @@ export function api(env) {
           body += chunk
           if (body.length > 300) return send(null, 413)
         }
-        const { mode, season, summarize, explain } = JSON.parse(body)
+        const { mode, season, summarize, explain, commentsFor } = JSON.parse(body)
         if (mode !== 'larp' || (!film && !/^[ws]\d{1,10}$/.test(id))) return send(null, 400)
+        if (
+          commentsFor !== undefined &&
+          (pathname !== '/threads' ||
+            typeof commentsFor !== 'string' ||
+            !/^[a-z0-9]{4,12}$/.test(commentsFor))
+        )
+          return send(null, 400)
         let title = film
         if (id.startsWith('s') && !film) {
           if (!Number.isInteger(season) || season < 1) return send(null, 400)
@@ -136,7 +149,7 @@ export function api(env) {
         } else {
           if (season !== undefined) return send(null, 400)
           title ??= await page(id.slice(1))
-          if (!film && pathname === '/memes') {
+          if (!film && (pathname === '/memes' || (pathname === '/threads' && commentsFor))) {
             const source = await article(title.pageid).catch(() => null)
             if (source) {
               const cast = articleCast(source.cast).slice(0, 12)
@@ -157,7 +170,11 @@ export function api(env) {
         if (res.destroyed) return
         if (pathname === '/threads') {
           const dates = season ? await discussionDates(id.slice(1), season) : undefined
-          return send(await threadIndex(title, season, dates))
+          if (season && commentsFor)
+            title = { ...title, characters: (await seriesCastTerms(id.slice(1), season)).characters }
+          const result = await threadIndex(title, season, dates, commentsFor)
+          if (!res.destroyed) return send(result, result ? 200 : 400)
+          return
         }
         if (pathname === '/memes') {
           if (

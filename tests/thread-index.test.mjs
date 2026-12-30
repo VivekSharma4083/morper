@@ -84,8 +84,8 @@ test('Catch-up, unknown titles and foreign origins never contact the archive', a
     return Response.json({ data: [] })
   })
   const app = api({ MORPER_PUBLIC: '1' })
-  async function status(id, mode, origin = 'https://morper.test') {
-    const req = Object.assign(Readable.from([JSON.stringify({ mode })]), {
+  async function status(id, mode, origin = 'https://morper.test', commentsFor) {
+    const req = Object.assign(Readable.from([JSON.stringify({ mode, commentsFor })]), {
       method: 'POST',
       url: '/threads?id=' + id,
       headers: { host: 'morper.test', origin, 'x-morper': 'guide' },
@@ -97,6 +97,8 @@ test('Catch-up, unknown titles and foreign origins never contact the archive', a
   assert.equal(await status('endgame', 'catch'), 400)
   assert.equal(await status('unknown', 'larp'), 400)
   assert.equal(await status('endgame', 'larp', 'https://example.net'), 403)
+  assert.equal(await status('endgame', 'larp', undefined, 'https://example.net/'), 400)
+  assert.equal(await status('endgame', 'catch', undefined, 'bgnl7y'), 400)
   assert.equal(calls, 0)
   assert.equal(await status('endgame', 'larp'), 200)
   assert.equal(calls, 1)

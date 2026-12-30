@@ -15,6 +15,7 @@ const shot = async (file) => {
 try {
   await page.route('**/api/memes?*', (r) => r.fulfill({ json: { memes: [], canAnalyze: false } }))
   await page.route('**/api/buzz?*', (r) => r.fulfill({ json: { cards: [], unavailable: [] } }))
+  await page.route('**/api/threads?*', (r) => r.fulfill({ json: { links: [], unavailable: false } }))
   await page.goto(base, { waitUntil: 'domcontentloaded' })
   await click('Next movie')
   await click('Save to My List: Avengers: Endgame')

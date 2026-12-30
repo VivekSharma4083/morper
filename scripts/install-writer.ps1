@@ -20,6 +20,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $root 'runtime\llama-server.exe'))) 
   Expand-Archive -LiteralPath $archive -DestinationPath (Join-Path $root 'runtime')
 }
 Get-MorperAsset 'https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF/resolve/8ed288026e23958ad9dfa92d53ed773a8eee7125/LFM2.5-1.2B-Instruct-Q4_K_M.gguf' (Join-Path $root 'lfm.gguf') 'b1b3de114215d9507409a662a501a631095a479a419584e8a2ded6304b19b4f5'
+Get-MorperAsset 'https://huggingface.co/LiquidAI/LFM2.5-350M-GGUF/resolve/657e078c94084481950a2d555a941481f715536b/LFM2.5-350M-Q4_K_M.gguf' (Join-Path $root 'discussion.gguf') '7e6f72643caafc9a68256686638c4d7916f2cec76d1df478d4c3ddcd95a6aed4'
 if ($WithVision) {
   $base = 'https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct-GGUF/resolve/52d6c8ffea26cc873ac5ad116f8631268d7eb503'
   Get-MorperAsset "$base/Qwen3VL-2B-Instruct-Q4_K_M.gguf" (Join-Path $root 'vision.gguf') '089d75c52f4b7ffc56ba998ffc50aae89fcafc755f9e7208aacca281dca6c2ae'

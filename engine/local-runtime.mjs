@@ -7,12 +7,15 @@ import { setTimeout as sleep } from 'node:timers/promises'
 
 const runtimeDir = resolve('.local/writer/runtime')
 const exe = resolve(runtimeDir, process.platform === 'win32' ? 'llama-server.exe' : 'llama-server')
-export function localRuntime({ file, projectorFile, alias, threads = 4 }) {
+// On the small production instance only one llama server can be resident.
+// Serialize by host there, keeping separate queues on desktop.
+const shared = { pending: Promise.resolve(), stop: undefined }
+export function localRuntime({ file, projectorFile, alias, threads = 4, context = 4096 }) {
   const model = resolve('.local/writer', file)
   const projector = projectorFile && resolve('.local/writer', projectorFile)
   const installed = () => existsSync(model) && existsSync(exe) && (!projector || existsSync(projector))
   let server, idle
-  let pending = Promise.resolve()
+  const queue = process.env.MORPER_COMPACT_VISION === '1' ? shared : { pending: Promise.resolve() }
 
   async function portNumber() {
     const socket = createServer()
@@ -51,7 +54,7 @@ export function localRuntime({ file, projectorFile, alias, threads = 4 }) {
         '--parallel',
         '1',
         '--ctx-size',
-        projector && process.env.MORPER_COMPACT_VISION === '1' ? '1024' : '4096',
+        projector && process.env.MORPER_COMPACT_VISION === '1' ? '1024' : String(context),
         '--no-webui',
         '--no-slots',
         '--no-warmup',
@@ -97,7 +100,9 @@ export function localRuntime({ file, projectorFile, alias, threads = 4 }) {
 
   // Serialize requests for this single-slot server, then release its RAM.
   function run(task) {
-    const next = pending.then(async () => {
+    const next = queue.pending.then(async () => {
+      if (queue.stop && queue.stop !== stop) queue.stop()
+      queue.stop = stop
       clearTimeout(idle)
       try {
         return await task()
@@ -106,7 +111,7 @@ export function localRuntime({ file, projectorFile, alias, threads = 4 }) {
         idle.unref()
       }
     })
-    pending = next.catch(() => {})
+    queue.pending = next.catch(() => {})
     return next
   }
   return { run, start, installed, stop }

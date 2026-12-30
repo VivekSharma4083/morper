@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { api } from './sources.mjs'
 import { stopVision } from './engine/local-vision.mjs'
+import { stopDiscussion } from './engine/comment-digest.mjs'
 import { stopWriter } from './engine/local-writer.mjs'
 
 export default defineConfig(({ mode }) => {
@@ -11,6 +12,7 @@ export default defineConfig(({ mode }) => {
     server.middlewares.use('/api', api(env))
     server.httpServer?.once('close', stopWriter)
     server.httpServer?.once('close', stopVision)
+    server.httpServer?.once('close', stopDiscussion)
   }
   return {
     build: {

@@ -14,6 +14,7 @@ const errors = []
 const requests = []
 const digestRequests = []
 const threads = []
+const commentRequests = []
 const gateWriter = Promise.withResolvers()
 const source = {
   site: 'Movies & TV Stack Exchange',
@@ -39,6 +40,19 @@ await page.route('**/*', async (r) => {
   if (url.pathname === '/api/memes') return r.fulfill({ json: { memes: [], canAnalyze: false } })
   if (url.pathname === '/api/threads') {
     const data = r.request().postDataJSON()
+    if (data.commentsFor) {
+      commentRequests.push(data)
+      if (data.season && commentRequests.filter((x) => x.season).length === 1)
+        return r.fulfill({ json: { status: 'unavailable' } })
+      return r.fulfill({
+        json: {
+          status: 'ready',
+          sampleSize: 14,
+          summary: 'One viewer loved the last scene. Another thought the ending felt rushed.',
+          topics: [{ label: 'the ending', count: 5 }],
+        },
+      })
+    }
     threads.push(data)
     return r.fulfill({
       json: {
@@ -96,6 +110,10 @@ try {
   gateWriter.resolve()
   await region.getByText('AI summary', { exact: true }).waitFor()
   await region.getByText('Found via PullPush').waitFor()
+  await region.getByText('AI summary · 14 comments sampled').waitFor()
+  assert.match(await region.locator('.commentDigest p').innerText(), /ending felt rushed/)
+  assert.deepEqual(commentRequests, [{ mode: 'larp', commentsFor: 'abcde' }])
+  await region.getByText('the ending · 5').waitFor()
   assert.equal(
     await region.locator('.threadLink').getAttribute('href'),
     'https://www.reddit.com/r/movies/comments/abcde/',
@@ -122,6 +140,7 @@ try {
   assert.equal(await region.count(), 0)
   assert.equal(await page.locator('.buzzJump').count(), 0)
   assert.equal(threads.length, 1)
+  assert.equal(commentRequests.length, 1)
   assert.equal(digestRequests.length, 2)
   console.log('Quick LARP, providers, character selection and Catch-up isolation passed')
   const gate = Promise.withResolvers()
@@ -181,6 +200,9 @@ try {
   await region.getByText('AI summary', { exact: true }).waitFor()
   assert.equal(digestRequests.at(-1).season, 2)
   await region.getByText('Season discussion', { exact: true }).waitFor()
+  await click('Retry summary')
+  await region.getByText('AI summary · 14 comments sampled').waitFor()
+  assert.deepEqual(commentRequests.at(-1), { mode: 'larp', season: 2, commentsFor: 'abcde' })
   assert.equal(threads.at(-1).season, 2)
   assert.ok(threads.every((t) => t.mode === 'larp'))
   await click('Google')

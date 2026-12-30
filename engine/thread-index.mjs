@@ -1,8 +1,9 @@
 import { cached } from './library.mjs'
 import { readLimited } from './meme-discovery.mjs'
+import { summarizeComments } from './comment-digest.mjs'
 
-// PullPush is an independent, historical index. Only use it to locate links.
-// Do not forward raw responses, archive text or account details to clients or models.
+// Discovery and comment retrieval both use PullPush, an independent archive.
+// Keep account details and original comments out of the responses and caches.
 const base = 'https://api.pullpush.io/reddit/search/submission/'
 const community = new Map([
   [49, 'brooklynninenine'],
@@ -121,48 +122,63 @@ export function threadLinks(items, movie, season, sub, episodes = []) {
   return chosen
 }
 
-export function createThreadIndex(get = fetch) {
+export function createThreadIndex(get = fetch, summarize = summarizeComments) {
   const cache = cached(80, 30 * 60 * 1000)
+  const digests = cached(100, 5 * 60 * 1000)
   let pause = 0,
     active = 0
-  return async function lookup(movie, season, dates) {
+
+  // Share concurrency and rate limits between discovery and comment samples.
+  async function archive(url) {
+    if (Date.now() < pause || active >= 3) throw Error('Archive busy')
+    active++
+    try {
+      const res = await get(url, {
+        redirect: 'error',
+        signal: AbortSignal.timeout(45000),
+        headers: {
+          Accept: 'application/json',
+          'User-Agent':
+            'Morper/1.0 (noncommercial movie discussion overviews; https://morper-production.up.railway.app/)',
+        },
+      })
+      if (res.status === 429 || res.status === 503) {
+        const retry = res.headers.get('retry-after')
+        pause = Date.now() + Math.max(60000, Number(retry) * 1000 || Date.parse(retry) - Date.now() || 0)
+      }
+      const bytes = await readLimited(res, 1600000)
+      const { data } = JSON.parse(bytes.toString('utf8'))
+      if (!Array.isArray(data)) throw Error('Bad archive response')
+      return data
+    } finally {
+      active--
+    }
+  }
+  return async function lookup(movie, season, dates, commentsFor) {
     const url = threadSearch(movie, season, dates)
     const report = { links: [], unavailable: false }
-    if (url) {
+    const key = JSON.stringify([movie.pageid || movie.id, season, url?.href])
+    const curated =
+      !season && /^[\w]{3,21}\/[a-z0-9]{4,12}$/i.test(movie.thread || '')
+        ? movie.thread.split('/')
+        : null
+    if (url && !(commentsFor && commentsFor === curated?.[1])) {
       try {
-        const key = JSON.stringify([movie.pageid || movie.id, season, url.href])
-        report.links = await cache(key, async () => {
-          if (Date.now() < pause || active >= 3) throw Error('Index busy')
-          active++
-          try {
-            const res = await get(url, {
-              redirect: 'error',
-              signal: AbortSignal.timeout(23000),
-              headers: {
-                Accept: 'application/json',
-                'User-Agent':
-                  'Morper/1.0 (movie and episode discussion directory; https://morper-production.up.railway.app/)',
-              },
-            })
-            if (res.status === 429 || res.status === 503) {
-              const retry = res.headers.get('retry-after')
-              pause =
-                Date.now() + Math.max(60000, Number(retry) * 1000 || Date.parse(retry) - Date.now() || 0)
-            }
-            const bytes = await readLimited(res, 1600000)
-            const { data } = JSON.parse(bytes.toString('utf8'))
-            if (!Array.isArray(data)) throw Error('Bad index response')
-            return threadLinks(data, movie, season, url.searchParams.get('subreddit'), dates?.episodes)
-          } finally {
-            active--
-          }
-        })
+        report.links = await cache(key, async () =>
+          threadLinks(
+            await archive(url),
+            movie,
+            season,
+            url.searchParams.get('subreddit'),
+            dates?.episodes,
+          ),
+        )
       } catch {
         report.unavailable = true
       }
     }
-    if (!report.links.length && !season && /^[\w]{3,21}\/[a-z0-9]{4,12}$/i.test(movie.thread || '')) {
-      const [sub, id] = movie.thread.split('/')
+    if (curated && !report.links.some((l) => l.url.endsWith('/comments/' + curated[1] + '/'))) {
+      const [sub, id] = curated
       report.links = [
         {
           sub,
@@ -170,8 +186,30 @@ export function createThreadIndex(get = fetch) {
           label: 'From the guide',
           curated: true,
         },
+        ...report.links.slice(0, 2),
       ]
     }
-    return report
+    if (commentsFor === undefined) return report
+    // Accept only a thread in this work's own directory. Never search arbitrary
+    // posts, subreddits or authors supplied by a browser.
+    const link = report.links.find((l) => l.url.endsWith('/comments/' + commentsFor + '/'))
+    if (!link) return report.unavailable ? { status: 'unavailable' } : null
+    try {
+      return await digests(key + link.url, async () => {
+        const comments = new URL('https://api.pullpush.io/reddit/search/comment/')
+        // Thread IDs are unique. Validate the subreddit on returned rows instead
+        // of adding a large community filter to the archive's query.
+        comments.search = new URLSearchParams({
+          link_id: commentsFor,
+          size: '35',
+          sort_type: 'score',
+          sort: 'desc',
+        })
+        const rows = await archive(comments)
+        return summarize(rows, commentsFor, link, movie, season)
+      })
+    } catch {
+      return { status: 'unavailable' }
+    }
   }
 }

@@ -79,13 +79,19 @@
   font-size: 13px;
   margin: 0;
 }
-.threadLink {
-  justify-content: space-between;
-  text-decoration: none;
+.discussionCard {
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+  overflow-wrap: anywhere;
   border-radius: 13px;
   background: #191823;
   border: 1px solid var(--line);
   padding: 14px 17px;
+}
+.threadLink {
+  justify-content: space-between;
+  text-decoration: none;
 }
 .threadLink span {
   display: grid;
@@ -101,8 +107,32 @@
   color: #c9b1ff;
   flex-shrink: 0;
 }
-.threadLink:hover {
+.discussionCard:has(.threadLink:hover) {
   border-color: #af88ff80;
+}
+.commentDigest {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  display: grid;
+  gap: 10px;
+}
+.commentDigest p {
+  margin: 0;
+  color: #e5e3ef;
+  line-height: 1.6;
+  font-size: 15px;
+}
+.commentTopics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.commentTopics span {
+  color: #dbcefc;
+  background: #292336;
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 12px;
 }
 .redditThreads .buzzActivity {
   color: var(--muted);

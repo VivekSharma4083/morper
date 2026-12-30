@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { extname, join } from 'node:path'
 import { api } from './sources.mjs'
 import { stopVision } from './engine/local-vision.mjs'
+import { stopDiscussion } from './engine/comment-digest.mjs'
 import { stopWriter } from './engine/local-writer.mjs'
 
 // Only the public application and its compiled assets are served. The local
@@ -92,6 +93,7 @@ server.listen(Number(process.env.PORT || 3000), process.env.HOST || '0.0.0.0', (
 function stop() {
   server.close()
   stopVision()
+  stopDiscussion()
   stopWriter()
 }
 process.once('SIGTERM', stop)
