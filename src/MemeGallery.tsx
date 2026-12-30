@@ -116,7 +116,7 @@ function Picture({ meme, onLoad }: { meme: Meme; onLoad: (loaded: boolean) => vo
 type Analysis = {
   detail: string
   summary: string
-  method: 'vision'
+  method: 'vision' | 'ocr'
   episode?: string
   source?: 'TVmaze' | 'Wikipedia'
   guided?: boolean
@@ -146,7 +146,8 @@ function useMemeAnalysis({ id, season }: Target, gallery: Gallery | undefined, i
       const result = await request({ id, season }, abort.signal, job.key).catch(() => null)
       if (abort.signal.aborted) return
       // Remember failures so they don't stall the queue or trigger a retry loop.
-      const analysis = result?.method === 'vision' && result.detail && result.summary ? result : null
+      const analysis =
+        ['vision', 'ocr'].includes(result?.method) && result.detail && result.summary ? result : null
       setResults((previous) => new Map(previous).set(job.key, analysis))
     }, 120)
     return () => {
@@ -247,7 +248,7 @@ function MemeCard({
               ? 'Waiting for the image.'
               : canAnalyze
                 ? 'Morper couldn’t read this image reliably.'
-                : 'Local image analysis is off or unavailable.'}
+                : 'Image analysis is off or unavailable.'}
           </p>
         )}
         <div className="memeFoot">
@@ -255,7 +256,7 @@ function MemeCard({
             {analysis ? (
               <>
                 <Sparkles />
-                AI image analysis
+                {analysis.method === 'ocr' ? 'Matched from image text' : 'AI image analysis'}
               </>
             ) : pending ? (
               <>

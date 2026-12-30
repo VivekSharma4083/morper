@@ -1,3 +1,15 @@
+FROM node:24-bookworm-slim AS vision
+WORKDIR /models
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl
+ARG GGUF=https://huggingface.co/ggml-org/SmolVLM-256M-Instruct-GGUF/resolve/b9e4379657e1450d04d02eec8e345667265b0a00
+RUN curl -fsSL --retry 3 "$GGUF/SmolVLM-256M-Instruct-Q8_0.gguf" -o cloud.gguf && \
+    echo "2a31195d3769c0b0fd0a4906201666108834848db768af11de1d2cef7cd35e65  cloud.gguf" | sha256sum --check
+RUN curl -fsSL --retry 3 "$GGUF/mmproj-SmolVLM-256M-Instruct-Q8_0.gguf" -o cloud-projector.gguf && \
+    echo "7e943f7c53f0382a6fc41b6ee0c2def63ba4fded9ab8ed039cc9e2ab905e0edd  cloud-projector.gguf" | sha256sum --check
+RUN curl -fsSL --retry 3 https://github.com/ggml-org/llama.cpp/releases/download/b13759/llama-b13759-bin-ubuntu-x64.tar.gz -o /tmp/llama.tgz && \
+    echo "4971de8851e40a2cc83d5ef77eac2f8757a36dfe4aea43cddb50bfc48c9b08f9  /tmp/llama.tgz" | sha256sum --check && \
+    mkdir runtime && tar -xzf /tmp/llama.tgz --strip-components=1 -C runtime
+
 FROM node:24-bookworm-slim AS build
 WORKDIR /app
 ENV ONNXRUNTIME_NODE_INSTALL=skip
@@ -13,7 +25,10 @@ RUN node --input-type=module -e "import {encode} from './engine/encoder.mjs'; aw
 
 FROM node:24-bookworm-slim
 WORKDIR /app
-ENV NODE_ENV=production
+ENV NODE_ENV=production MORPER_COMPACT_VISION=1
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 libssl3 ca-certificates
+COPY --from=vision /models ./.local/writer
+RUN LD_LIBRARY_PATH=/app/.local/writer/runtime .local/writer/runtime/llama-server --version
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build --chown=node:node /app/.local ./.local

@@ -5,7 +5,8 @@ import { createServer } from 'node:net'
 import { resolve } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 
-const exe = resolve('.local/writer/runtime/llama-server.exe')
+const runtimeDir = resolve('.local/writer/runtime')
+const exe = resolve(runtimeDir, process.platform === 'win32' ? 'llama-server.exe' : 'llama-server')
 export function localRuntime({ file, projectorFile, alias, threads = 4 }) {
   const model = resolve('.local/writer', file)
   const projector = projectorFile && resolve('.local/writer', projectorFile)
@@ -50,7 +51,7 @@ export function localRuntime({ file, projectorFile, alias, threads = 4 }) {
         '--parallel',
         '1',
         '--ctx-size',
-        '4096',
+        projector && process.env.MORPER_COMPACT_VISION === '1' ? '1024' : '4096',
         '--no-webui',
         '--no-slots',
         '--no-warmup',
@@ -67,6 +68,7 @@ export function localRuntime({ file, projectorFile, alias, threads = 4 }) {
           SystemRoot: process.env.SystemRoot,
           TEMP: process.env.TEMP,
           TMP: process.env.TMP,
+          ...(process.platform === 'linux' ? { LD_LIBRARY_PATH: runtimeDir } : {}),
           LLAMA_API_KEY: token,
         },
       },
