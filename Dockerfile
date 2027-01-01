@@ -34,7 +34,7 @@ RUN LD_LIBRARY_PATH=/app/.local/writer/runtime .local/writer/runtime/llama-serve
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build --chown=node:node /app/.local ./.local
-COPY src/films.json src/season.ts ./src/
+COPY src/films.json src/season.ts src/relationships.ts ./src/
 COPY engine/ engine/
 COPY package.json sources.mjs server.mjs ./
 USER node

@@ -46,6 +46,7 @@ import '@fontsource/anton/latin-400.css'
 import '@fontsource/permanent-marker/latin-400.css'
 import '@fontsource/unbounded/latin-900.css'
 import './remix.css'
+import './guides-remix.css'
 
 function useList(key: string) {
   const [list, set] = useState<string[]>(() => {

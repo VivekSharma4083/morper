@@ -87,6 +87,23 @@ const motes = Array.from(
     }) as CSSProperties,
 )
 
+export function Sparks() {
+  return (
+    <div className="dust" aria-hidden="true">
+      {motes.map((style, i) => (
+        <i key={i} style={style} />
+      ))}
+    </div>
+  )
+}
+export function PaperEdge() {
+  return (
+    <svg className="paperEdge" aria-hidden="true" viewBox="0 0 1760 42" preserveAspectRatio="none">
+      <polygon points={'0,43' + tear + ' 1760,43'} fill="var(--bg)" />
+    </svg>
+  )
+}
+
 type Props = {
   index: number
   change: (n: number) => void
@@ -125,11 +142,7 @@ export function Spotlight({ index, change, meta, actions, surprise }: Props) {
     >
       <div className="cinema" key={film.id}>
         <div className="backdrop" style={{ backgroundImage: 'url(' + scene(film) + ')' }} />
-        <div className="dust" aria-hidden="true">
-          {motes.map((style, i) => (
-            <i key={i} style={style} />
-          ))}
-        </div>
+        <Sparks />
       </div>
       <div className="wrap stage">
         <div className="copy">
@@ -172,9 +185,7 @@ export function Spotlight({ index, change, meta, actions, surprise }: Props) {
           </div>
         </div>
       </div>
-      <svg className="paperEdge" aria-hidden="true" viewBox="0 0 1760 42" preserveAspectRatio="none">
-        <polygon points={'0,43' + tear + ' 1760,43'} fill="var(--bg)" />
-      </svg>
+      <PaperEdge />
     </section>
   )
 }
@@ -197,7 +208,7 @@ export function useEffects(enabled: boolean) {
     function move(event: globalThis.PointerEvent) {
       if (!enabled || reduced.matches || !pointer.matches || event.pointerType === 'touch') return
       const element = (event.target as HTMLElement).closest<HTMLElement>(
-        '.hero,.cards article,.groups button',
+        '.hero,.guideBanner,.depth,.cards article,.groups button',
       )
       if (element !== active) reset()
       if (!element) return
@@ -216,7 +227,7 @@ export function useEffects(enabled: boolean) {
     function burst(e: MouseEvent) {
       if (!enabled || reduced.matches) return
       const target = (e.target as HTMLElement).closest<HTMLElement>(
-        '.save,.surprise,.primary,.chip,.depth',
+        '.save,.surprise,.primary,.chip,.depth,.modeStamp',
       )
       if (!target) return
       const box = target.getBoundingClientRect()

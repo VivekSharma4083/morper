@@ -1,0 +1,737 @@
+/* Poster lettering, ticket controls and character map. */
+.guidePage {
+  --signal: var(--accent);
+  --secondaryInk: var(--lilac);
+  --dust: #ffcb81;
+  --spring: cubic-bezier(0.17, 1.44, 0.4, 1);
+}
+.guidePage.catch {
+  --signal: #c6afff;
+  --secondaryInk: var(--accent);
+  --dust: #cfbaff;
+}
+.guidePage .reader {
+  width: min(89.6%, 1050px);
+}
+.guidePage .guideBanner {
+  isolation: isolate;
+  background: radial-gradient(ellipse at 78% 30%, #755899, #251f3b 40%, var(--bg) 85%);
+}
+.guideArt,
+.guideArt:after,
+.guideArt:before,
+.guideArt img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.guideArt {
+  z-index: -1;
+}
+.guideArt img {
+  object-fit: cover;
+  object-position: 50% 38%;
+  transform: translate(calc(var(--dx, 0) * 2%), calc(var(--dy, 0) * 3%)) scale(1.04);
+  transition: transform 0.55s ease-out;
+}
+.guideArt:after {
+  content: '';
+  background:
+    linear-gradient(90deg, #0c0c0eff 2%, #0c0c0ed9 23%, #0c0c0e70 50%, transparent 76%),
+    linear-gradient(0deg, #0c0c0ed1, transparent 53%, #08081440);
+}
+.guideArt:before,
+.depth:before,
+.notice:after {
+  content: '';
+  pointer-events: none;
+  background: radial-gradient(currentColor 1.15px, transparent 1.5px) 0 0/5px 5px;
+}
+.guideArt:before {
+  opacity: 0.17;
+  z-index: 1;
+  mask-image: linear-gradient(26deg, black, transparent 24%, transparent 78%, black);
+}
+.portrait .guideArt img {
+  opacity: 0.52;
+  filter: blur(18px);
+  mix-blend-mode: screen;
+  object-position: top;
+}
+.guideBanner .reader {
+  padding: 22px 0 44px;
+}
+.guideTools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+.guideTools .back {
+  color: var(--paper);
+  font-weight: 700;
+  min-height: 40px;
+}
+.guideTools .back:hover {
+  color: var(--signal);
+}
+.guideTools .save {
+  width: 44px;
+  height: 44px;
+  border-color: #ffffff75;
+}
+.guideTools .save.active {
+  color: var(--ink);
+}
+.guideTitle {
+  max-width: 80%;
+  margin-top: 28px;
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+.portrait .guideTitle {
+  max-width: 70%;
+}
+.modeScript {
+  font: 400 clamp(24px, 2.3vw, 38px)/1 var(--marker);
+  text-transform: uppercase;
+  letter-spacing: -0.045em;
+  color: var(--signal);
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 0.28em;
+  position: relative;
+  transform: rotate(-5deg);
+  text-shadow: 2px 2px #0b0914;
+}
+.modeScript > svg:first-child {
+  width: 1em;
+  height: 1em;
+  stroke-width: 2.3;
+}
+.scrawl {
+  position: absolute;
+  width: 85%;
+  height: 0.35em;
+  right: -0.12em;
+  bottom: -0.33em;
+  overflow: visible;
+}
+.scrawl path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: inkLine 0.55s 0.17s ease-out backwards;
+}
+@keyframes inkLine {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.guideTitle h1 {
+  font: 400 clamp(65px, 7.2vw, 112px)/1.06 var(--headline);
+  letter-spacing: -0.018em;
+  transform: skewX(-5deg);
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  margin: 18px 0 12px;
+  text-shadow: 0 4px 18px #0a0a0e73;
+}
+.guideTitle h1.medium {
+  font-size: clamp(52px, 6vw, 90px);
+}
+.guideTitle h1.long {
+  font-size: clamp(46px, 4.65vw, 71px);
+}
+.guideTitle h1.epic {
+  font-size: clamp(42px, 4.15vw, 65px);
+}
+.guideTitle p {
+  white-space: pre-wrap;
+  font-weight: 650;
+  font-size: 14px;
+  color: #f0ede9;
+  margin: 0;
+  text-shadow: 0 1px 5px #000;
+}
+.modeStamp {
+  width: clamp(83px, 8.3vw, 120px);
+  position: absolute;
+  right: 2%;
+  bottom: 15%;
+  color: #121118;
+  transform: rotate(12deg);
+  border-radius: 50%;
+  filter: drop-shadow(3px 5px 0 #08081098);
+  transition: transform 0.42s var(--spring);
+  z-index: 2;
+}
+.modeStamp > svg:first-child {
+  width: 100%;
+  height: auto;
+  stroke-width: 1.4;
+}
+.modeStamp text {
+  font:
+    900 11px 'Inter Variable',
+    sans-serif;
+  letter-spacing: 1.35px;
+}
+.modeStamp > svg:nth-child(2) {
+  position: absolute;
+  width: 37%;
+  height: 37%;
+  stroke-width: 3;
+  transition: transform 0.48s var(--spring);
+}
+.modeStamp .scribble {
+  width: 42%;
+  height: 42%;
+  color: var(--signal);
+  position: absolute;
+  top: 3%;
+  left: -28%;
+  transform: rotate(-3deg);
+  transition: transform 0.35s var(--spring);
+}
+.modeStamp:hover,
+.modeStamp:focus-visible {
+  transform: rotate(-9deg) scale(1.1);
+}
+.modeStamp:hover > svg:nth-child(2) {
+  transform: rotate(180deg);
+}
+.modeStamp:hover .scribble {
+  transform: translate(-16%, -10%) scale(1.2);
+}
+.pinnedPoster {
+  position: absolute;
+  width: clamp(130px, 12.5vw, 171px);
+  right: 9%;
+  top: 50%;
+  transform: translateY(-50%) rotate(7deg);
+  box-shadow:
+    6px 8px 0 var(--signal),
+    0 16px 32px #0008;
+  border: 4px solid var(--paper);
+}
+.pinnedPoster img {
+  width: 100%;
+  aspect-ratio: 2/3;
+  object-fit: cover;
+}
+.pinnedPoster:after {
+  content: '';
+  width: 56%;
+  height: 10%;
+  position: absolute;
+  top: -6%;
+  left: 20%;
+  transform: rotate(-12deg);
+  background: #fef5cdb3;
+  clip-path: polygon(0 0, 100% 0, 97% 24%, 100% 48%, 97% 77%, 100% 100%, 0 100%, 4% 70%, 1% 66%, 4% 39%);
+}
+.portrait .modeStamp {
+  right: 1%;
+  bottom: 11%;
+  width: clamp(65px, 6.7vw, 100px);
+}
+.portrait .scribble {
+  display: none;
+}
+.guidePage > .reader {
+  padding-top: 14px;
+}
+.guidePage .setup .notice,
+.guidePage .status {
+  border-radius: 13px;
+  border: 1px solid color-mix(in srgb, var(--signal) 28%, transparent);
+  background: color-mix(in srgb, var(--signal) 6%, #101012);
+  color: var(--signal);
+  padding: 16px 22px;
+  position: relative;
+  overflow: hidden;
+}
+.guidePage .setup .caution {
+  color: #ffc086;
+  background: #261d1a;
+  border-color: #ffbe763d;
+}
+.setup .notice:after {
+  position: absolute;
+  inset: 0;
+  opacity: 0.2;
+  mask-image: linear-gradient(110deg, transparent 78%, #000);
+}
+.setup .notice > svg {
+  width: 30px;
+  height: 30px;
+  stroke-width: 2.3;
+  transform: rotate(-10deg);
+}
+.setup .notice small {
+  color: #e0dee1;
+  margin-top: 4px;
+  font-size: 14px;
+}
+.setup .notice b {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+.guidePage .setup h2 {
+  font: 400 clamp(27px, 2.3vw, 36px)/1.18 var(--headline);
+  text-transform: uppercase;
+  letter-spacing: 0.008em;
+  transform: skewX(-4deg);
+}
+.setup h2 svg {
+  color: var(--signal);
+  width: 0.88em;
+  height: 0.88em;
+  stroke-width: 2.5;
+}
+.depths {
+  gap: 20px;
+}
+.depths .depth {
+  --tilt: -1deg;
+  border: 1px solid #ffffff29;
+  border-radius: 15px;
+  background: #1b1b20;
+  padding: 17px 21px 21px;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  align-items: flex-start;
+  justify-content: flex-start;
+  overflow: hidden;
+  transition:
+    transform 0.33s var(--spring),
+    background 0.24s,
+    box-shadow 0.24s;
+}
+.depths .depth:nth-child(2) {
+  --tilt: 1deg;
+}
+.depths .depth:before {
+  opacity: 0.2;
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(120deg, transparent 53%, black);
+}
+.depths .depth[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--signal);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--signal), black 25%);
+  border-color: var(--signal);
+  transform: rotate(var(--tilt));
+}
+.depths .depth[aria-pressed='true']:after {
+  display: none;
+}
+.depths .depth:hover {
+  border-color: var(--signal);
+  transform: translateY(-5px) rotate(var(--tilt));
+}
+.depthMark {
+  border-radius: 50%;
+  width: 21px;
+  height: 21px;
+  margin-bottom: 13px;
+  border: 1.5px solid #ffffff62;
+  display: grid;
+  place-items: center;
+}
+.depthMark svg {
+  width: 80%;
+  height: 80%;
+  stroke-width: 3.5;
+  animation: bounce 0.36s ease-out;
+}
+.depth[aria-pressed='true'] .depthMark {
+  color: var(--signal);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.depth strong {
+  font: 400 29px/1.1 var(--headline);
+  text-transform: uppercase;
+  transform: skew(-5deg);
+  letter-spacing: 0;
+  position: relative;
+}
+.depth small {
+  position: relative;
+  font-size: 13px;
+  font-weight: 550;
+  color: #cbcad2;
+  max-width: 85%;
+}
+.depth[aria-pressed='true'] small {
+  color: #242125;
+}
+.doodle {
+  position: absolute;
+  width: 28%;
+  max-width: 88px;
+  height: auto;
+  right: 6%;
+  top: 12%;
+  filter: drop-shadow(2px 2px 0 #080809b3);
+  transform: translate(calc(var(--dx, 0) * 15%), calc(var(--dy, 0) * 15%)) rotate(11deg);
+  transition: transform 0.38s var(--spring);
+}
+.depth:nth-child(2) .doodle {
+  transform: rotate(-12deg);
+}
+.depth:hover .doodle {
+  transform: translate(calc(var(--dx, 0) * 21%), calc(var(--dy, 0) * 21%)) rotate(-6deg) scale(1.14);
+}
+.depth[aria-pressed='true'] .doodle {
+  animation: popArt 0.46s var(--spring);
+}
+@keyframes popArt {
+  from {
+    scale: 0.55;
+    rotate: -28deg;
+  }
+}
+.guidePage .actions {
+  margin-top: 33px;
+  gap: 27px;
+}
+.guidePage .actions .primary {
+  background: var(--signal);
+  color: var(--ink);
+  font-weight: 800;
+  min-width: 235px;
+  height: 55px;
+  font-size: 16px;
+  gap: 14px;
+}
+.guidePage .actions .primary:hover svg:last-child {
+  transform: translateX(4px) rotate(-18deg);
+}
+.guidePage .actions .primary svg {
+  transition: transform 0.24s;
+}
+.guidePage .actions .back {
+  color: #e8e6eb;
+  font-weight: 650;
+}
+.guidePage .actions .back:hover {
+  color: var(--signal);
+}
+.setup .choices .chip,
+.setup .slider,
+.guidePage .seasonPickers select,
+.guidePage .people > div,
+.guidePage .connection,
+.guidePage .fan {
+  background: #19191e;
+}
+.setup .choices .chip[aria-pressed='true'],
+.guidePage .topics .chip[aria-pressed='true'] {
+  color: var(--signal);
+  background: color-mix(in srgb, var(--signal) 10%, #151519);
+  border-color: var(--signal);
+}
+.setup .choices .chip[aria-pressed='true'] span,
+.setup .slider[aria-checked='true'] > span:first-child {
+  background: var(--signal);
+}
+.setup .chip:hover,
+.setup .slider:hover,
+.seasonPickers select:hover {
+  border-color: var(--signal);
+}
+.guidePage .setup .heading button {
+  color: var(--signal);
+}
+.guidePage .progress {
+  overflow: hidden;
+  position: relative;
+  line-height: 1.4;
+  background: #211e2a;
+}
+.progress:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 50%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--signal), transparent);
+  animation: scanGuide 1.6s infinite ease-in-out;
+}
+@keyframes scanGuide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(200%);
+  }
+}
+.guidePage .status > button {
+  font-weight: 650;
+}
+.guidePage .status > button:last-child {
+  color: var(--paper);
+  padding: 8px 15px;
+  border-radius: 30px;
+  background: #ffffff12;
+  border: 1px solid #ffffff20;
+}
+.guidePage .status > button:hover {
+  color: var(--signal);
+}
+.guidePage .reader > section:not(.castGraph) {
+  max-width: 860px;
+  margin: 46px auto;
+}
+.guidePage .reader > section > h2 {
+  transform: skewX(-4deg);
+  margin-bottom: 15px;
+}
+.guidePage .reader > section > h2 svg {
+  color: var(--signal);
+}
+.guidePage .people > div {
+  border-top: 2px solid var(--signal);
+  background: linear-gradient(140deg, #212123, #161619);
+}
+.guidePage .people > div:nth-child(4n + 2),
+.guidePage .people > div:nth-child(4n + 3) {
+  border-top-color: var(--secondaryInk);
+}
+.guidePage .people > div:hover {
+  transform: translateY(-3px);
+}
+.guidePage .people h3 {
+  font-size: 21px;
+  color: var(--paper);
+  overflow-wrap: anywhere;
+}
+.guidePage blockquote {
+  padding: 20px 25px;
+  background: #1c1924;
+  border-left-color: var(--lilac);
+  border-radius: 0 14px 14px 0;
+}
+
+@media (max-width: 950px) {
+  .depths {
+    gap: 12px;
+  }
+  .depths .depth {
+    padding: 15px;
+  }
+  .depth small {
+    max-width: 100%;
+    font-size: 12px;
+  }
+  .doodle {
+    width: 26%;
+    top: 6%;
+    right: 4%;
+  }
+  .depth strong {
+    font-size: 25px;
+  }
+  .guideBanner .reader {
+    padding: 16px 0 37px;
+  }
+  .guideTitle {
+    margin-top: 20px;
+  }
+  .guideTitle h1 {
+    font-size: clamp(48px, 7vw, 68px);
+  }
+  .guideTitle h1.medium {
+    font-size: 6vw;
+  }
+  .guideTitle h1.long,
+  .guideTitle h1.epic {
+    font-size: 5.4vw;
+  }
+  .pinnedPoster {
+    right: 10%;
+    width: 14vw;
+  }
+  .guidePage .setup .notice,
+  .guidePage .status {
+    padding: 15px;
+  }
+}
+@media (max-width: 650px) {
+  .guidePage .reader {
+    width: 90%;
+  }
+  .guidePage > .reader {
+    padding-top: 8px;
+  }
+  .guideBanner .reader {
+    padding: 10px 0 31px;
+  }
+  .guideTools .save {
+    width: 37px;
+    height: 37px;
+  }
+  .guideTools .back {
+    font-size: 13px;
+  }
+  .guideTitle {
+    margin-top: 34px;
+    max-width: 77%;
+  }
+  .guideTitle h1,
+  .guideTitle h1.medium {
+    font-size: clamp(40px, 10.6vw, 60px);
+    margin: 14px 0 9px;
+  }
+  .guideTitle h1.long,
+  .guideTitle h1.epic {
+    font-size: clamp(31px, 7.6vw, 42px);
+  }
+  .portrait .guideTitle h1 {
+    font-size: clamp(29px, 7.25vw, 44px);
+  }
+  .guideTitle p {
+    font-size: 12px;
+    white-space: normal;
+  }
+  .modeScript {
+    font-size: 21px;
+  }
+  .modeStamp,
+  .portrait .modeStamp {
+    width: 16vw;
+    max-width: 76px;
+    right: 0;
+    bottom: 16%;
+  }
+  .modeStamp .scribble {
+    top: -15%;
+    left: -12%;
+    transform: rotate(16deg);
+  }
+  .portrait .modeStamp {
+    width: 13vw;
+    right: -1%;
+    bottom: 12%;
+  }
+  .pinnedPoster {
+    width: 21vw;
+    right: 4%;
+    top: 53%;
+    border-width: 3px;
+    box-shadow: 4px 4px var(--signal);
+  }
+  .guideArt img {
+    object-position: 62% 35%;
+  }
+  .guideArt:after {
+    background:
+      linear-gradient(90deg, #08080af0, transparent), linear-gradient(0deg, #09090dbb, transparent 85%);
+  }
+  .setup .notice > svg {
+    width: 24px;
+    height: 24px;
+  }
+  .setup .notice small {
+    font-size: 12px;
+  }
+  .setup .notice b {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+  .setup .notice {
+    gap: 12px;
+  }
+  .setup .heading {
+    align-items: center;
+  }
+  .guidePage .setup h2 {
+    font-size: clamp(21px, 5.75vw, 27px);
+    gap: 7px;
+  }
+  .guidePage .setup .heading button {
+    font-size: 12px;
+  }
+  .setup .choices {
+    gap: 7px;
+  }
+  .setup .choices .chip {
+    font-size: 13px;
+    padding: 10px;
+    text-align: left;
+  }
+  .depths {
+    gap: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 14px;
+  }
+  .depths .depth {
+    padding: 10px 8px 14px;
+    border-radius: 12px;
+  }
+  .depths .depthMark {
+    width: 16px;
+    height: 16px;
+    margin-bottom: clamp(31px, 9vw, 50px);
+  }
+  .depth strong {
+    font-size: clamp(17px, 4.9vw, 23px);
+  }
+  .depth small {
+    font-size: clamp(10px, 2.8vw, 12px);
+    line-height: 1.33;
+  }
+  .depth .doodle {
+    width: 42%;
+    max-width: 58px;
+    top: 5%;
+    right: 8%;
+  }
+  .guidePage .actions {
+    gap: 16px;
+    margin-top: 26px;
+  }
+  .guidePage .actions .primary {
+    height: 50px;
+  }
+  .guidePage .status {
+    padding: 11px;
+    gap: 8px;
+  }
+  .guidePage .status .buzzJump {
+    order: 2;
+    margin: 0 auto;
+  }
+  .guidePage .status > span {
+    flex: 1;
+  }
+  .guidePage .status > button:last-child {
+    padding: 7px 10px;
+  }
+  .guidePage .status:has(.buzzJump) > span {
+    flex-basis: 65%;
+  }
+  .guidePage .reader > section:not(.castGraph) {
+    margin: 32px auto;
+  }
+  .guidePage .people h3 {
+    font-size: 18px;
+  }
+  .guidePage blockquote {
+    font-size: 17px;
+  }
+}

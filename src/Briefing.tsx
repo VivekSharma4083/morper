@@ -1,12 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import {
-  ArrowLeft,
   ArrowRight,
   BookmarkCheck,
   Check,
   ChevronDown,
-  Clapperboard,
-  Drama,
   ExternalLink,
   Eye,
   GitBranch,
@@ -15,10 +12,14 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react'
-import { scene, wikiUrl, type Film, type Mode } from './catalog'
+import { wikiUrl, type Film, type Mode } from './catalog'
+import { depths, DepthPicker, GuideBanner } from './GuideArt'
 import { connections, guide, keyOf } from './graph'
 import { References } from './Sources'
 import { BuzzShortcut, InternetBuzz } from './InternetBuzz'
+import { CharacterGraph } from './CharacterGraph'
+import { storyLinks } from './characterLinks'
+import { earlierLinks, introductoryLinks } from './earlierLinks'
 import './guide.css'
 
 type Props = {
@@ -30,7 +31,6 @@ type Props = {
   bookmark: ReactNode
   switchMode: (m: Mode) => void
 }
-const depths = ['Quick', 'Standard', 'Deep dive']
 export function Briefing({ film, mode, seen, mark, back, bookmark, switchMode }: Props) {
   const [ready, setReady] = useState(false)
   const [level, setLevel] = useState(1)
@@ -51,43 +51,8 @@ export function Briefing({ film, mode, seen, mark, back, bookmark, switchMode }:
     edit(draft.includes(key) ? draft.filter((s) => s !== key) : [...draft, key])
   const cleared = draft.filter((s) => !titles.some((t) => keyOf(t) === s))
   return (
-    <div className="guidePage">
-      <div
-        className="guideBanner"
-        style={{
-          backgroundImage:
-            'linear-gradient(90deg,#0a0a0e 12%, #0a0a0eb0 47%,transparent),linear-gradient(0deg,#0a0a0e,transparent 85%),url(' +
-            scene(film) +
-            ')',
-        }}
-      >
-        <div className="reader">
-          <button className="back" onClick={back}>
-            <ArrowLeft />
-            Discover
-          </button>
-          <div className="eyebrow">
-            {larp ? (
-              <>
-                <Drama />
-                LARP Mode
-              </>
-            ) : (
-              <>
-                <Clapperboard />
-                Catch-up Mode
-              </>
-            )}
-          </div>
-          <div className="heading">
-            <h1>{film.title}</h1>
-            {bookmark}
-          </div>
-          <p>
-            {film.year} &nbsp; · &nbsp; {film.genre} &nbsp; · &nbsp; {film.time}
-          </p>
-        </div>
-      </div>
+    <div className={'guidePage ' + mode + (ready ? ' reading' : '')}>
+      <GuideBanner film={film} mode={mode} bookmark={bookmark} back={back} switchMode={switchMode} />
       <div className="reader">
         {!ready ? (
           <div className="setup">
@@ -151,30 +116,17 @@ export function Briefing({ film, mode, seen, mark, back, bookmark, switchMode }:
               </>
             )}
             {(larp || titles.length > 0) && (
-              <>
-                <h2>Briefing depth</h2>
-                <div className="depths">
-                  {depths.map((d, i) => (
-                    <button
-                      className="depth"
-                      key={d}
-                      aria-pressed={level === i}
-                      onClick={() => setLevel(i)}
-                    >
-                      {d}
-                      <small>
-                        {
-                          (larp
-                            ? ['Plot & main cast', 'Plus memes & theories', 'More characters & quiz']
-                            : spoilers
-                              ? ['Key events', 'Key events & people', 'Include extra lore']
-                              : ['Core cast', 'Character backgrounds', 'Include extra lore'])[i]
-                        }
-                      </small>
-                    </button>
-                  ))}
-                </div>
-              </>
+              <DepthPicker
+                value={level}
+                change={setLevel}
+                choices={
+                  larp
+                    ? ['Plot & main cast', 'Plus memes & theories', 'More characters & quiz']
+                    : spoilers
+                      ? ['Key events', 'Key events & people', 'Include extra lore']
+                      : ['Core cast', 'Character backgrounds', 'Include extra lore']
+                }
+              />
             )}
             <div className="actions">
               <button
@@ -207,6 +159,23 @@ export function Briefing({ film, mode, seen, mark, back, bookmark, switchMode }:
               {larp && <BuzzShortcut />}
               <button onClick={() => reset(false)}>Edit guide</button>
             </div>
+            <CharacterGraph
+              filmId={!larp && film.id === 'dune2' ? 'dune' : film.id}
+              links={
+                larp
+                  ? (storyLinks[film.id] ?? []).map(([a, b, kind, label, detail]) => ({
+                      a,
+                      b,
+                      kind,
+                      label,
+                      detail,
+                      source: film.title,
+                    }))
+                  : titles.length
+                    ? earlierLinks(visible, spoilers)
+                    : introductoryLinks(film.id)
+              }
+            />
             {larp ? (
               <Larp film={film} level={level} />
             ) : (

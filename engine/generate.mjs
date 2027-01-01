@@ -1,4 +1,5 @@
 import { encode, dot } from './encoder.mjs'
+import { plotRelationships } from '../src/relationships.ts'
 import { article, facts, history, page } from './library.mjs'
 import { rewrite } from './writer.mjs'
 
@@ -176,6 +177,11 @@ export async function larp(movie, level, posts, env) {
   const guide = {
     story,
     people,
+    relationships: plotRelationships(
+      people.map((p) => p.name),
+      movie.title,
+      plot,
+    ),
     notes,
     posts: posts.map(({ title, url, sub }) => ({ title, url, sub })),
     prompt: main
@@ -260,9 +266,11 @@ export async function catchup(prepared, level, spoilers, seen, env) {
       ? selected.map((c) => c.actor + ' as ' + c.name).join(' · ')
       : 'An earlier film in the series.'
     let event = ''
+    let relationships
     if (spoilers) {
       const source = await article(t.wiki).catch(() => null)
       if (source?.plot && source.title !== movie.wiki) {
+        relationships = plotRelationships(names, t.title, source.plot)
         const summary = await digest(
           source.plot,
           [],
@@ -272,7 +280,14 @@ export async function catchup(prepared, level, spoilers, seen, env) {
         event = summary.story.join(' ')
       }
     }
-    edges.push({ ...t, topics: names, people: join(names.slice(0, 3)) || t.title, background, event })
+    edges.push({
+      ...t,
+      topics: names,
+      people: join(names.slice(0, 3)) || t.title,
+      background,
+      event,
+      relationships,
+    })
   }
   // No target title, target article, discussions or reviews reach the catch-up writer.
   const written =

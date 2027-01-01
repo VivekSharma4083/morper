@@ -13,6 +13,7 @@
     "start": "node server.mjs",
     "preview": "vite preview",
     "test:browser": "node tests/browser.mjs",
+    "test:characters": "node tests/characters.mjs",
     "test:spotlight": "node tests/spotlight.mjs",
     "test:live": "node tests/live.mjs",
     "test:series": "node tests/series.mjs",

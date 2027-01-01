@@ -1,10 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
-  ArrowLeft,
   ArrowRight,
   Check,
-  Clapperboard,
-  Drama,
   Eye,
   ShieldCheck,
   LoaderCircle,
@@ -15,15 +12,19 @@ import {
   ExternalLink,
   ChevronDown,
 } from 'lucide-react'
-import { cover, wikiUrl, type LiveMovie, type Mode } from './catalog'
+import { wikiUrl, type LiveMovie, type Mode } from './catalog'
+import { DepthPicker, GuideBanner } from './GuideArt'
 import { keyOf } from './graph'
 import { earlierSeasons, type Season } from './season'
 import { BuzzShortcut, InternetBuzz } from './InternetBuzz'
+import { CharacterGraph } from './CharacterGraph'
+import { contextRelationships, storyRelationships, type Relationship } from './relationships'
 import './live.css'
 
 type Title = { title: string; year: number; wiki: string; optional: boolean }
 type Episode = { number: number; name: string; summary: string; url: string }
 type Edge = Title & {
+  relationships?: Relationship[]
   background: string
   event: string
   people: string
@@ -34,6 +35,7 @@ type Edge = Title & {
 type Setup = { titles: Title[]; incomplete: boolean; movie: { qid?: string }; seasons?: Season[] }
 type Result = { engine?: string; writerUnavailable?: boolean; creditsWiki?: string }
 type Story = Result & {
+  relationships?: Relationship[]
   episodes?: Episode[]
   season?: number
   story: string[]
@@ -73,7 +75,6 @@ async function request<T>(film: LiveMovie, data: object, signal: AbortSignal): P
   if (!r.ok || !result) throw new Error(result?.error || 'Guide unavailable. Please try again.')
   return result
 }
-const levels = ['Quick', 'Standard', 'Deep dive']
 function Progress({ text }: { text: string }) {
   return (
     <div className="progress" role="status">
@@ -159,42 +160,19 @@ export function LiveGuide({ film, mode, seen, mark, back, bookmark, switchMode }
     ? ['Story & cast', 'Plus fan context', 'More details & quiz']
     : ['Short recap', 'Essential connections', series ? 'Earlier seasons too' : 'Earlier titles too']
   return (
-    <div className="guidePage live">
-      <div className="guideBanner">
-        <div className="reader">
-          <button className="back" onClick={back}>
-            <ArrowLeft /> {series ? 'Web Series' : 'Discover'}
-          </button>
-          <div className="identity">
-            <img
-              src={cover(film)}
-              alt=""
-              onError={(e) => (e.currentTarget.style.visibility = 'hidden')}
-            />
-            <div>
-              <div className="eyebrow">
-                {larp ? (
-                  <>
-                    <Drama /> LARP Mode
-                  </>
-                ) : (
-                  <>
-                    <Clapperboard /> Catch-up Mode
-                  </>
-                )}
-              </div>
-              <h1>{film.title}</h1>
-              <p>
-                {film.description}
-                {series && ready && selectedSeason
-                  ? ' · Season ' + selectedSeason.number + (larp ? '' : ' · Episode ' + selectedEpisode)
-                  : ''}
-              </p>
-            </div>
-            {bookmark}
-          </div>
-        </div>
-      </div>
+    <div className={'guidePage live ' + mode + (ready ? ' reading' : '')}>
+      <GuideBanner
+        film={film}
+        mode={mode}
+        bookmark={bookmark}
+        back={back}
+        switchMode={switchMode}
+        episodeLabel={
+          series && ready && selectedSeason
+            ? ' · Season ' + selectedSeason.number + (larp ? '' : ' · Episode ' + selectedEpisode)
+            : ''
+        }
+      />
       <div className="reader">
         {!ready && (
           <div className="setup">
@@ -333,22 +311,7 @@ export function LiveGuide({ film, mode, seen, mark, back, bookmark, switchMode }
               </>
             )}
             {(larp || titles.length > 0) && (
-              <>
-                <h2>Briefing depth</h2>
-                <div className="depths">
-                  {levels.map((d, i) => (
-                    <button
-                      key={d}
-                      className="depth"
-                      aria-pressed={level === i}
-                      onClick={() => depth(i)}
-                    >
-                      {d}
-                      <small>{choices[i]}</small>
-                    </button>
-                  ))}
-                </div>
-              </>
+              <DepthPicker value={level} change={depth} choices={choices} />
             )}
             {larp && level > 0 && (
               <details className="paste">
@@ -571,8 +534,13 @@ type StoryProps = { guide: Story; film: LiveMovie; level: number }
 function StoryGuide({ guide: g, film, level }: StoryProps) {
   const [all, expand] = useState(false)
   const limit = all ? Infinity : [3, 6, 12][level]
+  const links = useMemo(
+    () => storyRelationships(g, film.title + (g.season ? ' · Season ' + g.season : '')),
+    [g, film.title],
+  )
   return (
     <>
+      <CharacterGraph links={links} />
       <section>
         <h2>{g.limited ? 'Available overview' : 'The story'}</h2>
         {g.limited && (
@@ -714,11 +682,20 @@ function ContextGuide({
 }) {
   const [topic, focus] = useState('')
   const series = film.kind === 'series'
-  const edges = g.edges.filter((t) => !seen.includes(keyOf(t)))
+  const edges = useMemo(() => g.edges.filter((t) => !seen.includes(keyOf(t))), [g.edges, seen])
+  const links = useMemo(
+    () =>
+      contextRelationships(
+        edges.filter((t) => !topic || t.topics.includes(topic)),
+        events,
+      ),
+    [edges, events, topic],
+  )
   const topics = [...new Set(edges.flatMap((t) => t.topics))]
   const more = !extra && setup.titles.some((t) => t.optional && !seen.includes(keyOf(t)))
   return (
     <>
+      <CharacterGraph links={links} />
       <section>
         <h2>Before you watch</h2>
         <p>{g.basics.overview.join(' · ')}</p>
