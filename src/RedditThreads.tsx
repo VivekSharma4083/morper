@@ -73,19 +73,26 @@ function CommentDigest({
         <Sparkles />
         {digest.summary ? 'AI summary' : 'Discussion themes'} · {digest.sampleSize} comments sampled
       </div>
-      {digest.items?.length
-        ? digest.items.map((item) => (
-            <div className="threadPoint" key={item.points[0].text}>
-              <b>{sections.find((s) => s.kind === item.kind)?.title}</b>
-              {item.points.map((point, i) => (
-                <p key={point.text}>
-                  {i > 0 && (item.kind === 'debate' ? 'Counterpoint · ' : 'Reply · ')}
-                  {point.text}
-                </p>
-              ))}
-            </div>
-          ))
-        : digest.summary && <p>{digest.summary}</p>}
+      {digest.summary && <p>{digest.summary}</p>}
+      {sections.map(({ kind, title }) => {
+        const entries = digest.items?.filter((item) => item.kind === kind)
+        if (!entries?.length) return null
+        return (
+          <div className="threadPoint" key={kind}>
+            <b>{title}</b>
+            {entries.map((item) => (
+              <div key={item.points[0].text}>
+                {item.points.map((point, i) => (
+                  <p key={point.text}>
+                    {i > 0 && (kind === 'debate' ? 'Counterpoint · ' : 'Reply · ')}
+                    {point.text}
+                  </p>
+                ))}
+              </div>
+            ))}
+          </div>
+        )
+      })}
       {digest.topics.length > 0 && (
         <div className="commentTopics" aria-label="Comments mentioning each topic">
           {digest.topics.map((t) => (

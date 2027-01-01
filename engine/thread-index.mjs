@@ -279,12 +279,12 @@ export function createThreadIndex(get = fetch, summarize = summarizeComments, em
         cachedSeason?.until > Date.now() ? cachedSeason.data : pending.get(seasonKey)?.last
       const link = snapshot?.links.find((l) => l.episode === dates.episode)
       if (link?.digest?.items?.length) {
-        const { items, sampleSize, topics } = link.digest
+        const { items, sampleSize, topics, summary } = link.digest
         return notify({
           links: [link],
           unavailable: false,
           searching: false,
-          recap: { items, sampleSize, topics },
+          recap: { items, sampleSize, topics, overview: summary },
         })
       }
     }
@@ -325,13 +325,32 @@ export function createThreadIndex(get = fetch, summarize = summarizeComments, em
                 // to the archive is only needed if no verified highlight survived.
                 const single = combineThreads([facts])
                 if (single?.items.length) {
-                  const picks = single.items.flatMap((item) => item.points.map((p) => p.text))
+                  // Show a measured pattern in the thread, then its supporting
+                  // views. Mention counts do not imply agreement.
+                  const [lead, ...related] = single.topics
+                  const summary =
+                    single.overview ||
+                    (lead
+                      ? lead.count +
+                        ' of the ' +
+                        single.sampleSize +
+                        ' sampled comments mentioned ' +
+                        lead.label +
+                        '.' +
+                        (related.length
+                          ? ' Other recurring topics included ' +
+                            new Intl.ListFormat('en').format(
+                              related.slice(0, 2).map((t) => t.label + ' (' + t.count + ')'),
+                            ) +
+                            '.'
+                          : '')
+                      : undefined)
                   info.digest = {
                     status: 'ready',
                     sampleSize: single.sampleSize,
-                    summary: picks.slice(0, 3).join(' '),
+                    summary,
                     topics: single.topics,
-                    items: single.items,
+                    items: [...single.items, ...single.more.slice(0, 4)],
                   }
                 }
                 info.count = facts.length

@@ -126,6 +126,12 @@ test('overlaps discovery and comments, streams partial results, coalesces simult
   await Promise.all([first, second])
   assert.deepEqual(snapshots.at(-1), other.at(-1))
   assert.equal(snapshots.at(-1).recap.sampleSize, 7)
+  const digest = snapshots.at(-1).links[0].digest
+  assert.equal(digest.status, 'ready')
+  assert.match(digest.summary, /comments mentioned/)
+  assert.equal(digest.items.length >= 2, true)
+  assert.ok(digest.items.every((item) => item.threads.every((id) => id === 'aaaaa')))
+  assert.doesNotMatch(JSON.stringify(digest), /private_author|t3_|vector/)
   const warm = []
   await lookup.overview(film, undefined, undefined, (s) => warm.push(s))
   assert.deepEqual(warm, [snapshots.at(-1)])
