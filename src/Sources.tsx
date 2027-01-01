@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { ExternalLink, ChevronRight, Sparkles } from 'lucide-react'
+import { ChevronRight, Sparkles } from 'lucide-react'
 import { matchFilms, wikiUrl, liveMovie, cover, type Hit, type LiveMovie, type Film } from './catalog'
+import { Credit } from './InlineCredit'
 type Source = { title: string; lead: string; plot: string; cast: string }
-type Post = { title: string; sub: string; url: string }
+type Post = { s: string; sub: string; source: string }
 function useRemote<T>(path: string, delay = 0) {
   const [result, set] = useState<T | null>()
   useEffect(() => {
@@ -48,20 +49,11 @@ function Article({ id }: { id: string }) {
           <p>{source.cast}</p>
         </details>
       )}
-      <a className="ref" href={wikiUrl(source.title) + '#Cast'} target="_blank" rel="noreferrer">
-        Full article & cast <ExternalLink />
-      </a>
-      <small>
-        Excerpts from{' '}
-        <a href={wikiUrl(source.title)} target="_blank" rel="noreferrer">
-          Wikipedia contributors
-        </a>{' '}
-        ·{' '}
-        <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">
-          CC BY-SA 4.0
-        </a>{' '}
-        · Some sections shortened
-      </small>
+      <Credit
+        label="Excerpt adapted from Wikipedia contributors"
+        url={wikiUrl(source.title)}
+        license="4.0"
+      />
     </div>
   )
 }
@@ -131,31 +123,43 @@ export function ExtendedSearch({
     </div>
   )
 }
+export function ArticleNotes({ id }: { id: string }) {
+  const [show, toggle] = useState(false)
+  return (
+    <>
+      <button className="back articleToggle" aria-expanded={show} onClick={() => toggle(!show)}>
+        {show ? 'Hide plot & cast notes' : 'Read plot & cast notes'} <ChevronRight />
+      </button>
+      {show && <Article id={id} />}
+    </>
+  )
+}
+
 function ApprovedPosts({ id }: { id: string }) {
   const posts = useRemote<Post[]>('reddit?id=' + id)
   if (!posts?.length) return null
   return (
-    <>
+    <div className="additionalPosts">
       <h3>More from Reddit</h3>
       {posts.map((p) => (
-        <a key={p.url} href={p.url} className="ref" target="_blank" rel="noreferrer">
-          r/{p.sub} · {p.title}
-          <ExternalLink />
-        </a>
+        <article key={p.source}>
+          <p>{p.s}</p>
+          <Credit label={'Selected passage · r/' + p.sub} url={p.source} />
+        </article>
       ))}
-    </>
+    </div>
   )
 }
 export function References({ film }: { film: Film }) {
   const connection = useRemote<{ configured: boolean }>('connections')
-  const [show, toggle] = useState(false)
   return (
     <section className="sources">
-      <h2>Explore sources</h2>
-      <button className="back" aria-expanded={show} onClick={() => toggle(!show)}>
-        Read Wikipedia excerpts <ChevronRight />
-      </button>
-      {show && <Article id={film.id} />}
+      <h2>About this guide</h2>
+      <Credit
+        label="Plot and cast adapted from Wikipedia contributors"
+        url={wikiUrl(film.wiki)}
+        license="4.0"
+      />
       {connection?.configured && <ApprovedPosts id={film.id} />}
       <small>Curated guide</small>
     </section>

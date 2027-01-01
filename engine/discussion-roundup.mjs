@@ -437,5 +437,17 @@ export function combineThreads(batches) {
       })
     }
   }
-  return { sampleSize: all.length, items, topics, overview: overview(all, topics) }
+  // Keep the overview short, but let the topic filters use other screened
+  // findings from the same pass without retaining comments or embeddings.
+  const more = groups
+    .filter((g) => !used.has(g.first))
+    .slice(0, 18)
+    .map(({ first, members }) => ({
+      kind: first.kind,
+      topic: first.subjects[0],
+      points: [point(first)],
+      threads: [...new Set(members.map((f) => f.thread))],
+      count: members.length,
+    }))
+  return { sampleSize: all.length, items, more, topics, overview: overview(all, topics) }
 }

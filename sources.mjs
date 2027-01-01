@@ -1,6 +1,6 @@
 import films from './src/films.json' with { type: 'json' }
 import { cached, search, article, page } from './engine/library.mjs'
-import { prepare, larp, catchup, articleCast } from './engine/generate.mjs'
+import { prepare, larp, catchup, articleCast, fanNotes } from './engine/generate.mjs'
 import {
   searchSeries,
   seriesPage,
@@ -131,7 +131,12 @@ export function api(env, { embed } = {}) {
           body += chunk
           if (body.length > 300) return send(null, 413)
         }
-        const { mode, season, summarize, explain, commentsFor, overview } = JSON.parse(body)
+        const { mode, season, episode, summarize, explain, commentsFor, overview } = JSON.parse(body)
+        if (
+          episode !== undefined &&
+          (pathname !== '/threads' || !season || !Number.isInteger(episode) || episode < 1)
+        )
+          return send(null, 400)
         if (
           overview !== undefined &&
           (overview !== true || pathname !== '/threads' || commentsFor !== undefined)
@@ -176,6 +181,10 @@ export function api(env, { embed } = {}) {
         if (res.destroyed) return
         if (pathname === '/threads') {
           const dates = season ? await discussionDates(id.slice(1), season) : undefined
+          if (episode !== undefined) {
+            if (!dates?.episodes.includes(episode)) return send(null, 400)
+            dates.episode = episode
+          }
           if (season && (commentsFor || overview))
             title = { ...title, characters: (await seriesCastTerms(id.slice(1), season)).characters }
           if (overview) {
@@ -260,7 +269,10 @@ export function api(env, { embed } = {}) {
         }
         if (pathname === '/article' && (film || /^\d{1,10}$/.test(id)))
           return send(await article(film?.wiki ?? Number(id)))
-        if (pathname === '/reddit' && film) return send(await reddit(film, connection.current()))
+        if (pathname === '/reddit' && film) {
+          const posts = await reddit(film, connection.current(), true)
+          return send(posts?.length ? await fanNotes({ culture: '', reception: '' }, posts) : [])
+        }
         if (pathname === '/movie' && /^\d{1,10}$/.test(id)) return send(await page(id))
       }
       if (

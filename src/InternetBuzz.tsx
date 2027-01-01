@@ -1,7 +1,5 @@
 import { useState } from 'react'
 import {
-  ArrowUpRight,
-  ChevronDown,
   Clapperboard,
   Flame,
   Laugh,
@@ -10,56 +8,43 @@ import {
   ScanSearch,
   Tv,
   Users,
+  Check,
 } from 'lucide-react'
 import './buzz.css'
 import { MemeGallery } from './MemeGallery'
 import { BuzzDigest } from './BuzzDigest'
 import { RedditThreads } from './RedditThreads'
+import { Credit } from './InlineCredit'
+import { matches, details, type Topic, type Filter } from './buzzTopics'
 
 type Props = {
-  film: { id: string; title: string; year: string; meme?: string[] }
+  film: {
+    id: string
+    title: string
+    year: string
+    meme?: string[]
+    ending?: string
+    reaction?: string
+    theory?: string
+    thread?: string
+  }
   season?: number
-  characters?: string[]
-  episodes?: { number: number; name: string }[]
-}
-
-type Topic = {
-  title: string
-  icon: typeof Flame
-  query: string
-  hint: string
-  top?: boolean
-  picker?: {
-    label: string
-    options: { label: string; value: string }[]
-    value: string
-    change: (value: string) => void
+  people?: { name: string; detail: string }[]
+  episodes?: { number: number; name: string; summary?: string }[]
+  story?: {
+    story: string[]
+    sourceNotes?: string[]
+    limited: boolean
+    notes: { s: string; label: string; sub?: string; source: string }[]
   }
 }
-
-function quote(text: string) {
-  return '"' + text.replaceAll('"', '').trim() + '"'
+function jump(id: string) {
+  const section = document.getElementById(id)
+  section?.focus({ preventScroll: true })
+  const anchor = id === 'internet-buzz' ? document.getElementById('buzzTitle') : section
+  anchor?.scrollIntoView({ block: 'start' })
 }
-
-// Build regular navigation links only. No request is made when the guide loads.
-function searchUrl(provider: string, topic: Pick<Topic, 'query' | 'top'>) {
-  const url = new URL(
-    provider === 'Reddit' ? 'https://www.reddit.com/search/' : 'https://www.google.com/search',
-  )
-  url.searchParams.set('q', provider === 'Reddit' ? topic.query : 'site:reddit.com ' + topic.query)
-  if (provider === 'Reddit' && topic.top) {
-    url.searchParams.set('sort', 'top')
-    url.searchParams.set('t', 'all')
-  }
-  return url.href
-}
-
 export function BuzzShortcut() {
-  function jump(id: string) {
-    const section = document.getElementById(id)
-    section?.focus({ preventScroll: true })
-    section?.scrollIntoView({ block: 'start' })
-  }
   return (
     <>
       <button className="buzzJump memeJump" onClick={() => jump('memes')}>
@@ -72,79 +57,132 @@ export function BuzzShortcut() {
   )
 }
 
-export function InternetBuzz({ film, season, characters = [], episodes = [] }: Props) {
-  const [provider, setProvider] = useState('Reddit')
+// Keep guide context separate from fan claims. It stays readable even if
+// the archive is busy or a particular topic has no matching comments.
+function GuideContext({ film, season, story, people, episodes, filter }: Props & { filter: Filter }) {
+  const { topic, name, number } = filter
+  const person = people?.find((p) => p.name === name)
+  const chosen = topic === 'ending' ? episodes?.at(-1) : episodes?.find((e) => e.number === number)
+  const lines = story?.sourceNotes?.length ? story.sourceNotes : (story?.story ?? [])
+  const matching = lines.find((line) => matches(filter, line))
+  const ending = season ? chosen?.summary : (film.ending ?? (!story?.limited ? lines.at(-1) : undefined))
+  const episodeName = chosen ? 'Episode ' + chosen.number + (chosen.name ? ' · ' + chosen.name : '') : ''
+  const notes: { label: string; text: string }[] = []
+  function add(label: string, text?: string) {
+    if (text?.trim() && !notes.some((n) => n.text === text)) notes.push({ label, text })
+  }
+  switch (topic) {
+    case 'popular':
+      add('From the guide · Reddit discussion', film.reaction)
+      break
+    case 'memes':
+      if (!film.meme) add('Meme reference', story?.notes.find((n) => n.label === 'Meme reference')?.s)
+      break
+    case 'theories':
+      add('One interpretation', film.theory ?? story?.notes.find((n) => n.label === 'Interpretation')?.s)
+      break
+    case 'ending':
+      add(episodeName || 'What happened', ending)
+      if (film.theory && matches(filter, film.theory)) add('One reading', film.theory)
+      break
+    case 'characters':
+      add(name || 'Character notes', person?.detail || matching)
+      if (film.theory && matches(filter, film.theory)) add('Interpretation', film.theory)
+      if (film.reaction && matches(filter, film.reaction))
+        add('From the guide · Reddit discussion', film.reaction)
+      break
+    case 'episodes':
+      add(episodeName, chosen?.summary)
+      break
+    case 'details':
+      add('What to notice', details[film.id] ?? matching)
+      break
+  }
+  if (!notes.length) {
+    if (!story && !film.ending && topic !== 'popular')
+      return (
+        <small className="topicHint">
+          The story guide is still loading. Discussion results appear as they arrive.
+        </small>
+      )
+    if (topic === 'ending' || topic === 'episodes')
+      return (
+        <small className="topicHint">
+          No verified {topic === 'ending' ? 'ending' : 'episode recap'} was available for this selection.
+        </small>
+      )
+    return null
+  }
+  const [sub, thread] = film.thread?.split('/') ?? []
+  return (
+    <article className="topicContext">
+      {notes.map((n) => (
+        <div key={n.label}>
+          <h4>{n.label}</h4>
+          <p>{n.text}</p>
+          {n.text === film.reaction && sub && thread && (
+            <Credit
+              label={'Guide source · r/' + sub}
+              url={'https://www.reddit.com/r/' + sub + '/comments/' + thread + '/'}
+            />
+          )}
+        </div>
+      ))}
+    </article>
+  )
+}
+
+export function InternetBuzz(props: Props) {
+  const { film, season, people = [], episodes = [] } = props
+  const [topic, selectTopic] = useState<Topic>('popular')
   const [chosenName, chooseName] = useState('')
-  const [chosenNumber, chooseNumber] = useState('')
-  const names = [...new Set(characters.map((n) => n.trim()).filter(Boolean))]
-  const character = names.includes(chosenName) ? chosenName : names[0]
-  const episode = episodes.find((e) => String(e.number) === chosenNumber) ?? episodes[0]
-  const title = quote(film.title)
-  const context = season ? 'season ' + season : film.year || 'movie'
-  const base = title + ' ' + context
-  const topics: Topic[] = [
-    {
-      title: 'Popular discussions',
-      icon: MessagesSquare,
-      query: base + ' discussion',
-      top: true,
-      hint: provider === 'Reddit' ? 'Top threads of all time' : 'Discussion threads',
-    },
-    {
-      title: 'Memes & inside jokes',
-      icon: Laugh,
-      query: base + ' memes',
-      hint: 'Jokes and fan reactions',
-    },
-    {
-      title: 'Fan theories',
-      icon: Lightbulb,
-      query: base + ' theories',
-      hint: 'Predictions and interpretations',
-    },
-    {
-      title: season ? 'Finale explained' : 'Ending explained',
-      icon: Clapperboard,
-      query: base + (season ? ' finale explained' : ' ending explained'),
-      hint: season ? 'Season ' + season + ' finale' : 'What the ending means',
-    },
-    {
-      title: 'Character debates',
-      icon: Users,
-      query: base + ' ' + (character ? quote(character) : 'characters') + ' discussion',
-      hint: character || 'Character motivations',
-      picker: {
-        label: 'Character for discussion',
-        options: names.map((name) => ({ label: name, value: name })),
-        value: character || '',
-        change: chooseName,
-      },
-    },
-    season
-      ? {
-          title: 'Episode discussions',
-          icon: Tv,
-          query: base + (episode ? ' episode ' + episode.number : ' episode') + ' discussion',
-          hint: episode ? 'Episode ' + episode.number : 'Season ' + season,
-          picker: {
-            label: 'Episode for discussion',
-            options: episodes.map((e) => ({
-              value: String(e.number),
-              label: e.name ? 'E' + e.number + ' · ' + e.name : 'Episode ' + e.number,
-            })),
-            value: episode ? String(episode.number) : '',
-            change: chooseNumber,
-          },
-        }
-      : {
-          title: 'Hidden details',
-          icon: ScanSearch,
-          query: base + ' easter eggs',
-          hint: 'References and Easter eggs',
-        },
+  const [chosenNumber, chooseNumber] = useState(0)
+  const names = [...new Set(people.map((p) => p.name.trim()).filter(Boolean))]
+  const name = names.includes(chosenName) ? chosenName : names[0]
+  const number = episodes.find((e) => e.number === chosenNumber)?.number ?? episodes[0]?.number
+  const filter: Filter = { topic, name, number }
+  const topics: [Topic, string, typeof Flame][] = [
+    ['popular', 'Popular discussions', MessagesSquare],
+    ['theories', 'Fan theories', Lightbulb],
+    ['memes', 'Memes & inside jokes', Laugh],
+    ['ending', season ? 'Finale explained' : 'Ending explained', Clapperboard],
+    ['characters', 'Character debates', Users],
+    season ? ['episodes', 'Episode discussions', Tv] : ['details', 'Hidden details', ScanSearch],
   ]
   return (
-    <>
+    <section
+      id="internet-buzz"
+      className={'buzz buzzStack' + (topic === 'memes' ? ' showMemes' : '')}
+      tabIndex={-1}
+      aria-labelledby="buzzTitle"
+    >
+      <div className="buzzHeading">
+        <h2 id="buzzTitle">
+          <Flame /> Internet Buzz
+        </h2>
+      </div>
+      <div className="buzzIntro">
+        <b>
+          {film.title}
+          {season ? ' · Season ' + season : film.year ? ' (' + film.year + ')' : ''}
+        </b>
+        {season ? ' · Discussions may include later spoilers.' : ''}
+      </div>
+      <div className="buzzGrid" role="group" aria-label="Discussion topics">
+        {topics.map(([key, label, Icon]) => (
+          <button
+            className="buzzTopic"
+            key={key}
+            aria-controls="buzzResults"
+            aria-pressed={topic === key}
+            onClick={() => selectTopic(key)}
+          >
+            <Icon />
+            {label}
+            {topic === key && <Check className="pickCheck" />}
+          </button>
+        ))}
+      </div>
       <MemeGallery
         key={film.id + '-' + season}
         id={film.id}
@@ -152,88 +190,48 @@ export function InternetBuzz({ film, season, characters = [], episodes = [] }: P
         season={season}
         curatedMeme={film.meme}
       />
-      <section id="internet-buzz" className="buzz" tabIndex={-1} aria-labelledby="buzzTitle">
-        <div className="buzzHeading">
-          <h2 id="buzzTitle">
-            <Flame />
-            Internet Buzz
-          </h2>
+      <div id="buzzResults">
+        {topic === 'characters' &&
+          (names.length ? (
+            <label className="topicPick">
+              Character
+              <select
+                aria-label="Character for discussion"
+                value={name}
+                onChange={(e) => chooseName(e.target.value)}
+              >
+                {names.map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
+              </select>
+            </label>
+          ) : (
+            <small className="topicHint">
+              {props.story ? 'No verified character names were found.' : 'Checking the cast…'}
+            </small>
+          ))}
+        {topic === 'episodes' && !!episodes.length && (
+          <label className="topicPick">
+            Episode
+            <select
+              aria-label="Episode for discussion"
+              value={number}
+              onChange={(e) => chooseNumber(Number(e.target.value))}
+            >
+              {episodes.map((e) => (
+                <option key={e.number} value={e.number}>
+                  {'E' + e.number + (e.name ? ' · ' + e.name : '')}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <div aria-live="polite">
+          <GuideContext {...props} filter={filter} />
         </div>
-        <div className="buzzIntro">
-          <b>
-            {film.title}
-            {season ? ' · Season ' + season : film.year ? ' (' + film.year + ')' : ''}
-          </b>
-          {season ? ' · Series discussions may include later spoilers.' : ''}
-        </div>
-        <BuzzDigest key={film.id + '-' + season} id={film.id} season={season} />
-        <RedditThreads
-          key={'threads-' + film.id + '-' + season}
-          id={film.id}
-          season={season}
-          episodes={episodes}
-        />
-        <div className="buzzHeading buzzSearch">
-          <h3>Explore more on Reddit</h3>
-          <div className="buzzSwitch" role="group" aria-label="Search Reddit threads with">
-            {['Reddit', 'Google'].map((name) => (
-              <button key={name} aria-pressed={provider === name} onClick={() => setProvider(name)}>
-                {name}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="buzzGrid">
-          {topics.map(({ icon: Icon, picker, ...topic }) => {
-            return (
-              <div key={topic.title} className="buzzTopic">
-                <span className="buzzIcon">
-                  <Icon />
-                </span>
-                <div className="buzzText">
-                  <a
-                    href={searchUrl(provider, topic)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={
-                      topic.title +
-                      (picker?.value ? ' · ' + topic.hint : '') +
-                      ' via ' +
-                      provider +
-                      ' (opens in a new tab)'
-                    }
-                  >
-                    {topic.title}
-                    <ArrowUpRight />
-                  </a>
-                  {picker && picker.options.length > 1 ? (
-                    <div className="buzzPick">
-                      <select
-                        aria-label={picker.label}
-                        value={picker.value}
-                        onChange={(e) => picker.change(e.target.value)}
-                      >
-                        {picker.options.map((c) => (
-                          <option key={c.value} value={c.value}>
-                            {c.label}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown />
-                    </div>
-                  ) : (
-                    <small>{topic.hint}</small>
-                  )}
-                </div>
-              </div>
-            )
-          })}
-        </div>
-        <small className="buzzHelp">
-          Searches open in a new tab.{' '}
-          {season ? 'Results may spoil later seasons.' : 'Results may contain spoilers.'}
-        </small>
-      </section>
-    </>
+        <RedditThreads id={film.id} season={season} episodes={episodes} filter={filter} />
+        <BuzzDigest id={film.id} season={season} filter={filter} />
+      </div>
+    </section>
   )
 }

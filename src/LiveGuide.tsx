@@ -9,7 +9,6 @@ import {
   GitBranch,
   Users,
   MessagesSquare,
-  ExternalLink,
   ChevronDown,
 } from 'lucide-react'
 import { wikiUrl, type LiveMovie, type Mode } from './catalog'
@@ -19,6 +18,8 @@ import { earlierSeasons, type Season } from './season'
 import { BuzzShortcut, InternetBuzz } from './InternetBuzz'
 import { CharacterGraph } from './CharacterGraph'
 import { contextRelationships, storyRelationships, type Relationship } from './relationships'
+import { Credit } from './InlineCredit'
+import { ArticleNotes } from './Sources'
 import './live.css'
 
 type Title = { title: string; year: number; wiki: string; optional: boolean }
@@ -409,7 +410,8 @@ export function LiveGuide({ film, mode, seen, mark, back, bookmark, switchMode }
             episodes={
               story?.episodes ?? selectedSeason?.episodes.map((number) => ({ number, name: '' }))
             }
-            characters={story?.people.map((p) => p.name)}
+            people={story?.people}
+            story={story}
           />
         )}
         {ready && result && (
@@ -424,67 +426,40 @@ export function LiveGuide({ film, mode, seen, mark, back, bookmark, switchMode }
                 Results can contain mistakes.{' '}
                 {result.writerUnavailable ? 'The optional writer was unavailable.' : ''}
               </p>
-              <small>
-                {series ? (
-                  <>
-                    Series data and episode summaries adapted from{' '}
-                    <a href={film.url} target="_blank" rel="noreferrer">
-                      TVmaze
-                    </a>{' '}
-                    under{' '}
-                    <a
-                      href="https://creativecommons.org/licenses/by-sa/4.0/"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      CC BY-SA
-                    </a>
-                    .
-                    {result.creditsWiki && (
-                      <>
-                        {' '}
-                        Additional cast credits from{' '}
-                        <a href={wikiUrl(result.creditsWiki)} target="_blank" rel="noreferrer">
-                          Wikipedia contributors
-                        </a>
-                        .
-                      </>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    {larp && (
-                      <>
-                        <a href={wikiUrl(film.wiki)} target="_blank" rel="noreferrer">
-                          Wikipedia contributors · {film.title}
-                        </a>{' '}
-                        ·{' '}
-                      </>
-                    )}
-                    {setup?.movie.qid && (
-                      <>
-                        <a
-                          href={'https://www.wikidata.org/wiki/' + setup.movie.qid}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          Wikidata metadata
-                        </a>{' '}
-                        ·{' '}
-                      </>
-                    )}
-                    Text excerpts adapted from Wikipedia under{' '}
-                    <a
-                      href="https://creativecommons.org/licenses/by-sa/4.0/"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      CC BY-SA 4.0
-                    </a>
-                    . Cast and film connections from Wikidata.
-                  </>
-                )}
-              </small>
+              {series ? (
+                <>
+                  <Credit
+                    label="Series data and episodes adapted from TVmaze"
+                    url={film.url}
+                    license="4.0"
+                  />
+                  {result.creditsWiki && (
+                    <Credit
+                      label="Cast adapted from Wikipedia contributors"
+                      url={wikiUrl(result.creditsWiki)}
+                      license="4.0"
+                    />
+                  )}
+                </>
+              ) : (
+                <>
+                  {larp && (
+                    <Credit
+                      label="Adapted from Wikipedia contributors"
+                      url={wikiUrl(film.wiki)}
+                      license="4.0"
+                    />
+                  )}
+                  {setup?.movie.qid ? (
+                    <Credit
+                      label="Cast and film metadata · Wikidata"
+                      url={'https://www.wikidata.org/wiki/' + setup.movie.qid}
+                    />
+                  ) : (
+                    <small>Cast and film connections from Wikidata.</small>
+                  )}
+                </>
+              )}
             </section>
           </>
         )}
@@ -523,9 +498,7 @@ function EpisodeList({ episodes }: { episodes: Episode[] }) {
             Episode {ep.number} · {ep.name}
           </summary>
           <p>{ep.summary || 'TVmaze has no summary for this episode.'}</p>
-          <a href={ep.url} target="_blank" rel="noreferrer" className="ref">
-            Episode on TVmaze <ExternalLink />
-          </a>
+          <Credit label="Episode notes · TVmaze" url={ep.url} license="4.0" />
         </details>
       ))}
     </div>
@@ -562,9 +535,7 @@ function StoryGuide({ guide: g, film, level }: StoryProps) {
             ))}
           </details>
         )}
-        <a href={film.url || wikiUrl(film.wiki)} target="_blank" rel="noreferrer" className="ref">
-          {g.episodes ? 'Series on TVmaze' : 'Full article & cast'} <ExternalLink />
-        </a>
+        {!g.episodes && <ArticleNotes id={String(film.pageid)} />}
       </section>
       {g.episodes && (
         <section>
@@ -603,7 +574,7 @@ function Conversation({ guide: g, film, level }: StoryProps) {
   const [question, ...choices] = g.quiz
   return (
     <>
-      {level > 0 && (g.notes.length > 0 || g.posts.some((p) => p.url !== 'provided')) && (
+      {level > 0 && g.notes.length > 0 && (
         <section>
           <h2>
             <MessagesSquare />
@@ -617,24 +588,14 @@ function Conversation({ guide: g, film, level }: StoryProps) {
                 {n.source === 'provided' ? (
                   <small>Your pasted excerpt · Unverified</small>
                 ) : (
-                  <a
-                    className="ref"
-                    target="_blank"
-                    rel="noreferrer"
-                    href={n.source === 'Wikipedia' ? wikiUrl(film.wiki) : n.source}
-                  >
-                    {n.sub ? 'r/' + n.sub : 'Wikipedia'} <ExternalLink />
-                  </a>
+                  <Credit
+                    label={n.sub ? 'Selected passage · r/' + n.sub : 'Wikipedia contributors'}
+                    url={n.source === 'Wikipedia' ? wikiUrl(film.wiki) : n.source}
+                    license={n.source === 'Wikipedia' ? '4.0' : undefined}
+                  />
                 )}
               </div>
             ))}
-            {g.posts
-              .filter((p) => p.title !== 'Discussion reply' && p.url !== 'provided')
-              .map((p) => (
-                <a key={p.url} className="ref post" href={p.url} target="_blank" rel="noreferrer">
-                  {p.title} <ExternalLink />
-                </a>
-              ))}
           </div>
         </section>
       )}
@@ -775,9 +736,11 @@ function ContextGuide({
                           Seen it
                         </button>
                         {events && !series && (
-                          <a href={t.link || wikiUrl(t.wiki)} target="_blank" rel="noreferrer">
-                            Earlier film source <ExternalLink />
-                          </a>
+                          <Credit
+                            label="Earlier film · Wikipedia contributors"
+                            url={t.link || wikiUrl(t.wiki)}
+                            license="4.0"
+                          />
                         )}
                       </div>
                     </div>

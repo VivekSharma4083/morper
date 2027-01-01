@@ -4,10 +4,8 @@ import {
   BookmarkCheck,
   Check,
   ChevronDown,
-  ExternalLink,
   Eye,
   GitBranch,
-  MessagesSquare,
   ShieldCheck,
   Sparkles,
   Users,
@@ -15,7 +13,8 @@ import {
 import { wikiUrl, type Film, type Mode } from './catalog'
 import { depths, DepthPicker, GuideBanner } from './GuideArt'
 import { connections, guide, keyOf } from './graph'
-import { References } from './Sources'
+import { ArticleNotes, References } from './Sources'
+import { Credit } from './InlineCredit'
 import { BuzzShortcut, InternetBuzz } from './InternetBuzz'
 import { CharacterGraph } from './CharacterGraph'
 import { storyLinks } from './characterLinks'
@@ -250,9 +249,11 @@ export function Briefing({ film, mode, seen, mark, back, bookmark, switchMode }:
                                 Seen it
                               </button>
                               {spoilers && (
-                                <a target="_blank" rel="noreferrer" href={wikiUrl(edge.wiki)}>
-                                  Earlier film source <ExternalLink />
-                                </a>
+                                <Credit
+                                  label="Earlier film · Wikipedia contributors"
+                                  license="4.0"
+                                  url={wikiUrl(edge.wiki)}
+                                />
                               )}
                             </div>
                           </div>
@@ -299,16 +300,13 @@ function Larp({ film, level }: { film: Film; level: number }) {
   const [question, correct, ...others] = film.quiz
   const options = [...others, correct].sort()
   const people = film.people.slice(0, more || level === 2 ? undefined : level === 1 ? 4 : 2)
-  const [sub, id] = film.thread.split('/')
   return (
     <>
       <section>
         <h2>The story</h2>
         <p>{film.plot}</p>
         <p>{film.ending}</p>
-        <a className="ref" href={wikiUrl(film.wiki)} target="_blank" rel="noreferrer">
-          Plot & cast · Wikipedia <ExternalLink />
-        </a>
+        <ArticleNotes id={film.id} />
       </section>
       <section>
         <h2>
@@ -329,29 +327,7 @@ function Larp({ film, level }: { film: Film; level: number }) {
           </button>
         )}
       </section>
-      <InternetBuzz film={film} characters={film.people.map(([name]) => name)} />
-      {level > 0 && (
-        <section>
-          <h2>
-            <MessagesSquare />
-            Fan conversation
-          </h2>
-          <div className="fan">
-            <div className="eyebrow">Theory & interpretation</div>
-            <p>{film.theory}</p>
-            <div className="eyebrow">From the Reddit discussion</div>
-            <p>{film.reaction}</p>
-            <a
-              className="ref"
-              href={'https://www.reddit.com/r/' + sub + '/comments/' + id + '/'}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Read the discussion on r/{sub} <ExternalLink />
-            </a>
-          </div>
-        </section>
-      )}
+      <InternetBuzz film={film} people={film.people.map(([name, detail]) => ({ name, detail }))} />
       <section>
         <h2>
           <Sparkles />

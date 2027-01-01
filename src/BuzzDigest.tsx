@@ -1,61 +1,49 @@
 import { useEffect, useState } from 'react'
 import {
-  ExternalLink,
   Laugh,
   Lightbulb,
   LoaderCircle,
   MessagesSquare,
   RefreshCw,
+  ScanSearch,
   Sparkles,
 } from 'lucide-react'
 
+import { Credit as InlineCredit } from './InlineCredit'
+import { matches, type Filter } from './buzzTopics'
+
 type Credit = { site: string; url: string; author?: string; profile?: string; license?: string }
 type Card = {
-  category: 'meme' | 'theory' | 'interpretation' | 'discussion'
+  category: 'meme' | 'theory' | 'interpretation' | 'discussion' | 'detail'
   headline: string
   text: string
   summary?: string
   source: Credit
   questionSource?: Credit
 }
-type Report = { cards: Card[]; unavailable: string[]; canWrite?: boolean; writerUnavailable?: boolean }
+type Report = {
+  cards: Card[]
+  more?: Card[]
+  unavailable: string[]
+  canWrite?: boolean
+  writerUnavailable?: boolean
+}
 const kinds = {
   meme: ['Meme explained', Laugh],
   theory: ['Fan theory', Lightbulb],
   interpretation: ['Interpretation', Lightbulb],
   discussion: ['Community discussion', MessagesSquare],
+  detail: ['Hidden detail', ScanSearch],
 } as const
 function CreditLine({ credit: c, label }: { credit: Credit; label: string }) {
-  if (c.site === 'Memegen')
-    return (
-      <small className="buzzCredit">
-        <a href={c.url} target="_blank" rel="noreferrer">
-          Memegen template and caption example <ExternalLink />
-        </a>
-      </small>
-    )
   return (
-    <small className="buzzCredit">
-      <a href={c.url} target="_blank" rel="noreferrer">
-        {label} <ExternalLink />
-      </a>
-      {' by '}
-      {c.profile ? (
-        <a href={c.profile} target="_blank" rel="noreferrer">
-          {c.author}
-        </a>
-      ) : (
-        c.author
-      )}
-      {' · '}
-      <a
-        href={'https://creativecommons.org/licenses/by-sa/' + c.license + '/'}
-        target="_blank"
-        rel="noreferrer"
-      >
-        CC BY-SA {c.license}
-      </a>
-    </small>
+    <InlineCredit
+      label={c.site === 'Memegen' ? 'Memegen template and example' : label}
+      url={c.url}
+      author={c.author}
+      profile={c.profile}
+      license={c.license}
+    />
   )
 }
 function BuzzNote({ card }: { card: Card }) {
@@ -76,13 +64,13 @@ function BuzzNote({ card }: { card: Card }) {
         {card.summary && <blockquote>{card.text}</blockquote>}
         {card.questionSource && <CreditLine label="Question" credit={card.questionSource} />}
         <CreditLine label={card.questionSource ? 'Answer' : 'Article'} credit={card.source} />
-        {card.summary && <small>Adapted by Morper. Check the original for context.</small>}
+        {card.summary && <small>Adapted by Morper from the passage above.</small>}
       </details>
     </article>
   )
 }
 
-export function BuzzDigest({ id, season }: { id: string; season?: number }) {
+export function BuzzDigest({ id, season, filter }: { id: string; season?: number; filter: Filter }) {
   const [report, show] = useState<Report>()
   const [stage, change] = useState<'loading' | 'writing' | 'ready' | 'failed'>('loading')
   const [attempt, refresh] = useState(0)
@@ -124,7 +112,15 @@ export function BuzzDigest({ id, season }: { id: string; season?: number }) {
       abort.abort()
     }
   }, [id, season, attempt])
-  const cards = report?.cards || []
+  const candidates = [
+    ...(report?.cards || []),
+    ...(filter.topic === 'popular' ? [] : (report?.more ?? [])),
+  ]
+  const cards = candidates
+    .filter((c) => matches(filter, c.headline + ' ' + c.text, c.category))
+    .slice(0, 5)
+  if (filter.topic === 'episodes') return null
+  if (filter.topic !== 'popular' && report?.cards.length && !cards.length) return null
   const loading = stage === 'loading' || stage === 'writing'
   return (
     <div className="buzzDigest">
@@ -140,7 +136,7 @@ export function BuzzDigest({ id, season }: { id: string; season?: number }) {
                 ? 'No matching passages found in the available sources.'
                 : cards.some((c) => c.summary)
                   ? 'Summarized by Morper. Fan interpretations may differ.'
-                  : 'Selected source passages. No reliable rewrite was available.'}
+                  : 'Selected passages from the sources below.'}
         {(stage === 'failed' || report?.writerUnavailable) && (
           <button
             onClick={() => {
@@ -154,7 +150,7 @@ export function BuzzDigest({ id, season }: { id: string; season?: number }) {
         )}
       </div>
       {cards.map((c) => (
-        <BuzzNote key={c.source.url} card={c} />
+        <BuzzNote key={c.source.url + c.text} card={c} />
       ))}
       {!!report?.unavailable.length && (
         <small>Some results were unavailable from {report.unavailable.join(' and ')}.</small>

@@ -42,6 +42,8 @@ function plain(text = '') {
     .trim()
 }
 const meme = /\b(memes?|memetic|catchphrases?|viral (?:trend|joke)|running joke)\b/i
+const detail =
+  /\b(easter eggs?|foreshadow\w*|hidden (?:reference|meaning|detail|clue)|visual (?:nod|reference)|callback to|homage to)\b/i
 const theory =
   /\b(fan theor(?:y|ies)|theorized|theorised|fan speculation|fans (?:have )?speculat\w*|popular theory|one theory|my theory|I theorize|my (?:best )?guess|I (?:always )?(?:speculate|suspect|figured)|one possible explanation)\b/i
 const reading =
@@ -84,18 +86,21 @@ function wikiCandidates(page, season, related = false) {
     license: '4.0',
   }
   for (const section of page.extract.split(/^==+ (.+?) ==+\s*$/gm).filter((_, i) => i % 2 === 0)) {
-    if (!meme.test(section) && !reading.test(section) && !theory.test(section)) continue
+    if (!meme.test(section) && !reading.test(section) && !theory.test(section) && !detail.test(section))
+      continue
     const lines = safeLines(section, season)
     for (const [i, s] of lines.entries()) {
       const category = meme.test(s)
         ? 'meme'
         : theory.test(s)
           ? 'theory'
-          : !related &&
-              reading.test(s) &&
-              /\b(viewers|fans|critics|interpret\w*|symbolism|allegory|ending)\b/i.test(s)
-            ? 'interpretation'
-            : null
+          : !related && detail.test(s)
+            ? 'detail'
+            : !related &&
+                reading.test(s) &&
+                /\b(viewers|fans|critics|interpret\w*|symbolism|allegory|ending)\b/i.test(s)
+              ? 'interpretation'
+              : null
       if (
         !category ||
         /\b(awards?|nominated|box office|grossed|nominations?|million dollars)\b/i.test(s) ||

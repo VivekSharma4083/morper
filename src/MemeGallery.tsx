@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   Expand,
@@ -12,6 +11,7 @@ import {
   X,
 } from 'lucide-react'
 import './memes.css'
+import { Credit as InlineCredit } from './InlineCredit'
 
 type Meme = {
   key: string
@@ -41,9 +41,12 @@ async function request({ id, season }: Target, signal: AbortSignal, explain?: st
 
 function Credit({ meme }: { meme: Meme }) {
   return (
-    <a className="memeCredit" href={meme.url} target="_blank" rel="noopener noreferrer">
-      {meme.provider === 'Imgflip' ? 'Image on Imgflip' : 'Template on Memegen'} <ArrowUpRight />
-    </a>
+    <div className="memeCredit">
+      <InlineCredit
+        label={meme.provider === 'Imgflip' ? 'Image · Imgflip' : 'Template · Memegen'}
+        url={meme.url}
+      />
+    </div>
   )
 }
 
@@ -181,21 +184,7 @@ function StoryCredit({ id, source }: { id: string; source: Analysis['source'] })
     source === 'TVmaze'
       ? 'https://www.tvmaze.com/shows/' + id.slice(1)
       : 'https://en.wikipedia.org/?curid=' + id.slice(1)
-  return (
-    <small className="memeSource">
-      <a href={url} target="_blank" rel="noopener noreferrer">
-        {source}
-      </a>
-      {' · '}
-      <a
-        href="https://creativecommons.org/licenses/by-sa/4.0/"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        CC BY-SA
-      </a>
-    </small>
-  )
+  return <InlineCredit label={'Story context · ' + source} url={url} license="4.0" />
 }
 
 function MemeCard({

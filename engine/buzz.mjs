@@ -10,10 +10,11 @@ const topics = {
     'A fan explains the symbolism or hidden meaning of a scene, character choice, or ambiguous ending.',
   discussion:
     'Viewers debate a surprising detail, plot twist, continuity question, motivation or decision.',
+  detail: 'An Easter egg, hidden visual reference, callback, or clue foreshadows a later scene.',
 }
 const categories = Object.keys(topics)
 
-export async function selectEvidence(items, embed = encode) {
+export async function rankEvidence(items, embed = encode) {
   // Limit CPU work per request and keep examples from each available topic.
   const candidates = categories.flatMap((category) =>
     items
@@ -21,7 +22,7 @@ export async function selectEvidence(items, embed = encode) {
       .sort((a, b) => b.quality - a.quality)
       .slice(0, 17),
   )
-  if (!candidates.length) return []
+  if (!candidates.length) return { cards: [], more: [] }
   const vectors = await embed([
     ...Object.values(topics),
     ...candidates.map((x) => x.headline + ' ' + x.text),
@@ -51,7 +52,22 @@ export async function selectEvidence(items, embed = encode) {
   add((c) => c.category === 'meme')
   add((c) => c.category === 'theory' || c.category === 'interpretation')
   add((c) => c.category === 'discussion')
-  return cards
+  // Keep the short overview and the model budget unchanged. Topic views can
+  // also draw from the other ranked passages, with their original credits.
+  const more = []
+  const texts = new Set(cards.map((c) => c.text))
+  const counts = new Map()
+  for (const { rank, quality, ...card } of ranked) {
+    const count = counts.get(card.category) || 0
+    if (count >= 4 || texts.has(card.text)) continue
+    more.push(card)
+    texts.add(card.text)
+    counts.set(card.category, count + 1)
+  }
+  return { cards, more }
+}
+export async function selectEvidence(items, embed = encode) {
+  return (await rankEvidence(items, embed)).cards
 }
 
 // Reject unsupported names, numbers, URLs and instructions. Keep the
@@ -101,7 +117,7 @@ export function createBuzz(env) {
     const key = JSON.stringify([movie.id || movie.pageid, movie.wiki, movie.kind, season])
     const evidence = await evidenceCache(key, async () => {
       const { items, unavailable } = await findEvidence(movie, season)
-      return { cards: await selectEvidence(items), unavailable }
+      return { ...(await rankEvidence(items)), unavailable }
     })
     const canWrite = env.MORPER_LOCAL_WRITER !== 'off' && installed() && evidence.cards.length > 0
     if (!canWrite || !summarize) return { ...evidence, canWrite }

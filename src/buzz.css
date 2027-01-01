@@ -15,7 +15,6 @@
   outline: none;
 }
 .buzzHeading,
-.buzzSwitch,
 .buzzTopic {
   display: flex;
   align-items: center;
@@ -24,28 +23,6 @@
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-}
-.buzzSwitch {
-  border: 1px solid var(--line);
-  background: #15141e;
-  border-radius: 12px;
-  padding: 4px;
-  gap: 2px;
-}
-.buzzSwitch button {
-  font-weight: 600;
-  font-size: 13px;
-  color: var(--muted);
-  padding: 8px 15px;
-  border-radius: 8px;
-}
-.buzzSwitch button:hover {
-  color: white;
-}
-.buzzSwitch button[aria-pressed='true'] {
-  background: #392958;
-  color: #e2d3ff;
-  box-shadow: inset 0 0 0 1px #aa82ff40;
 }
 .buzzIntro {
   color: #c9c8d3;
@@ -324,43 +301,60 @@
   width: 13px;
   vertical-align: middle;
 }
-.buzzSearch {
-  margin: 0 0 14px;
-}
-.buzzSearch h3 {
-  font-size: 17px;
-}
-.buzzIntro + .buzzDigest .buzzActivity {
-  color: #cbb5f4;
-}
 @media (prefers-reduced-motion: reduce) {
   .busyBuzz {
     animation: none;
   }
 }
+
+.buzzStack {
+  display: flex;
+  flex-direction: column;
+}
+#buzzTitle {
+  scroll-margin-top: 25px;
+  transform: skewX(-4deg);
+}
+.reader .buzzStack .memeGallery {
+  order: -1;
+  margin: 0 0 45px;
+}
+.reader .buzzStack.showMemes .memeGallery {
+  order: 0;
+  margin-bottom: 22px;
+}
+#buzzResults,
+.buzzStack > * {
+  min-width: 0;
+}
 .buzzGrid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin: 5px 0 20px;
 }
-.buzzTopic {
+.buzzGrid .buzzTopic {
   --tint: #ffae83;
-  gap: 14px;
   position: relative;
-  padding: 16px 42px 16px 16px;
-  min-height: 85px;
-  background: #16161e;
-  border-radius: 15px;
-  border: 1px solid var(--line);
-  transition:
-    background 0.18s,
-    border-color 0.18s;
+  gap: 10px;
+  padding: 15px;
+  min-height: 57px;
+  text-align: left;
+  justify-content: flex-start;
+  border: 1px solid #ffffff26;
+  border-radius: 13px;
+  background: #1a191e;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--paper);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
 }
 .buzzTopic:nth-child(2) {
-  --tint: #ffcf73;
+  --tint: #be9cff;
 }
 .buzzTopic:nth-child(3) {
-  --tint: #be9cff;
+  --tint: #ffcf73;
 }
 .buzzTopic:nth-child(4) {
   --tint: #75d6c5;
@@ -371,128 +365,250 @@
 .buzzTopic:nth-child(6) {
   --tint: #8db7ff;
 }
-.buzzTopic:hover,
-.buzzTopic:focus-within {
-  border-color: #b790ff70;
-  background: #201d2a;
-}
-.buzzIcon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 42px;
-  height: 42px;
-  border-radius: 13px;
+.buzzTopic svg {
   color: var(--tint);
-  background: color-mix(in srgb, var(--tint) 12%, transparent);
+  stroke-width: 2.2;
 }
-.buzzIcon svg {
-  width: 22px;
-  height: 22px;
+.buzzTopic .pickCheck {
+  width: 16px;
+  stroke-width: 3;
+  margin-left: auto;
 }
-.buzzText {
-  min-width: 0;
-  flex: 1;
+.buzzGrid .buzzTopic:hover {
+  border-color: var(--tint);
+  transform: translateY(-2px);
 }
-.buzzText a {
-  font-family: var(--display);
-  font-weight: 780;
-  font-size: 16px;
-  letter-spacing: -0.025em;
-  line-height: 1.35;
-  text-decoration: none;
-  color: #f5f3fc;
+.buzzGrid .buzzTopic[aria-pressed='true'] {
+  background: var(--tint);
+  color: #111014;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--tint) 67%, black);
+  border-color: var(--tint);
 }
-.buzzText a:after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 15px;
-}
-.buzzText a svg {
-  position: absolute;
-  right: 17px;
-  top: calc(50% - 9px);
-  color: #aba6b8;
-  width: 18px;
-  height: 18px;
-}
-.buzzTopic:hover a svg {
-  color: var(--tint);
-}
-.buzzText small {
-  margin: 4px 0 0;
-  line-height: 1.4;
-}
-.buzzPick {
-  margin: 1px 0 -4px;
-  position: relative;
-  width: fit-content;
-  max-width: 100%;
-  color: #ceafff;
-}
-.buzzPick select {
-  display: block;
-  appearance: none;
-  cursor: pointer;
-  border: none;
-  background: transparent;
+.buzzTopic[aria-pressed='true'] svg {
   color: inherit;
+}
+.topicPick {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin: 0 0 16px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.topicPick select {
+  appearance: auto;
+  padding: 10px 12px;
+  color: var(--paper);
+  background: #1e1d24;
+  border-radius: 11px;
+  border: 1px solid #ffffff38;
   font: inherit;
-  font-size: 13px;
-  font-weight: 550;
+  min-width: 0;
+  max-width: 100%;
+  cursor: pointer;
   text-overflow: ellipsis;
-  padding: 5px 21px 5px 0;
+}
+.topicPick select:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.topicHint {
+  margin: 8px 0 20px;
+  line-height: 1.5;
+}
+.topicContext {
+  overflow-wrap: anywhere;
+  border-left: 3px solid var(--lilac);
+  border-radius: 0 13px 13px 0;
+  background: linear-gradient(125deg, #231d30, #16161b);
+  margin: 0 0 26px;
+  padding: 17px 20px;
+  animation: rise 0.3s ease-out;
+}
+.topicContext h4 {
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: var(--lilac);
+  font-size: 14px;
+  margin: 0 0 7px;
+}
+.reader .topicContext p {
+  margin: 0;
+  line-height: 1.65;
+  color: #ecebf3;
+}
+.topicContext div + div {
+  margin-top: 18px;
+}
+.shell .creditLine {
+  margin: 9px 0 0;
+  min-width: 0;
+  max-width: 100%;
+  color: #b6b3c7;
+  background: none;
+  font-size: 12px;
+  line-height: 1.55;
+  border: none;
+  overflow-wrap: anywhere;
+}
+.shell .creditLine > summary {
+  display: list-item;
+  list-style: disclosure-closed inside;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.6;
+  padding: 0;
+  cursor: pointer;
+  color: #c8bddc;
+}
+.shell .creditLine > summary:before {
+  content: none;
+}
+.shell .creditLine[open] > summary {
+  list-style-type: disclosure-open;
+}
+.shell .creditLine > summary:hover {
+  color: var(--accent);
+}
+.creditLine > div {
+  padding: 10px 12px;
+  border: 1px solid #ffffff24;
+  margin-top: 8px;
+  background: #0a0a0e8f;
+  border-radius: 8px;
+}
+.creditLine code {
+  display: block;
+  user-select: all;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.7;
+  font-size: 12px;
+}
+.shell .creditLine button {
+  display: inline-flex;
+  border: 0;
+  border-radius: 0;
+  width: auto;
+  height: auto;
+  padding: 6px 0;
+  color: var(--accent);
+  background: transparent;
+  font-size: 12px;
+  gap: 6px;
+}
+.creditLine button svg {
+  width: 14px;
+  height: 14px;
+}
+.memeCredit {
+  min-width: 0;
   max-width: 100%;
 }
-.buzzPick select:focus-visible {
-  outline: 2px solid var(--accent);
-  border-radius: 4px;
+.guidePage .memeCredit .creditLine {
+  margin-top: 0;
 }
-.buzzPick option {
-  background: #191821;
-  color: white;
+.memeCredit:hover {
+  text-decoration: none;
 }
-.buzzPick svg {
-  position: absolute;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 15px;
-  height: 15px;
-  pointer-events: none;
+.guidePage .edgeActions {
+  flex-wrap: wrap;
 }
-.buzzHelp {
-  line-height: 1.5;
-  margin-top: 12px;
+.edgeActions .creditLine {
+  margin: 0;
+}
+.reader .articleToggle {
+  color: var(--lilac);
+  gap: 6px;
+}
+.articleToggle svg {
+  width: 16px;
+}
+.articleToggle[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+.discussionCard .threadLink {
+  width: 100%;
+  text-align: left;
+}
+.threadLink[aria-expanded='true'] > svg,
+.roundupSource[aria-expanded='true'] > svg {
+  transform: rotate(180deg);
+}
+.threadLink:not([disabled]):hover b,
+.roundupSource:hover {
+  color: var(--accent);
+}
+.redditThreads .roundupSource {
+  gap: 4px;
+  line-height: 1.45;
+  text-align: left;
+}
+.roundupEvidence > .discussionCard {
+  flex-basis: 100%;
+  margin-top: 6px;
+}
+.roundupEvidence .commentDigest {
+  border-top: 0;
+  padding: 0;
+}
+.threadPoint b {
+  font-size: 13px;
+  color: var(--lilac);
+}
+.reader .threadPoint p {
+  margin: 6px 0;
+}
+.threadPoint + .threadPoint {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.reader .roundup .roundupSection {
+  margin-bottom: 0;
+}
+.buzzStack .redditThreads,
+.buzzDigest {
+  grid-template-columns: minmax(0, 1fr);
+}
+.buzzActivity {
+  overflow-wrap: anywhere;
 }
 @media (max-width: 720px) {
   .buzzGrid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
-  .buzzTopic {
-    padding: 12px 38px 12px 13px;
-    min-height: 72px;
-    gap: 12px;
+  .buzzGrid .buzzTopic {
+    font-size: 13px;
+    padding: 10px;
+    gap: 7px;
+    min-height: 57px;
   }
-  .buzzIcon {
-    width: 37px;
-    height: 37px;
-    border-radius: 11px;
+  .buzzTopic svg {
+    width: 17px;
+    height: 17px;
   }
-  .buzzText a {
-    font-size: 15px;
-  }
-  .buzzText small,
-  .buzzHelp {
-    font-size: 12px;
-  }
-  .buzzSwitch button {
-    padding: 8px 12px;
+  .buzzTopic .pickCheck {
+    display: none;
   }
   .buzzIntro {
     font-size: 14px;
+  }
+  .topicContext {
+    padding: 14px 16px;
+  }
+  .topicPick {
+    gap: 10px;
+    font-size: 13px;
+  }
+  .threadPoint p,
+  .reader .topicContext p {
+    font-size: 14px;
+  }
+  .roundupEvidence > .discussionCard {
+    padding: 12px;
+  }
+  .roundupSource {
+    font-size: 11px;
   }
 }
 @media (max-width: 540px) {

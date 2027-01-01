@@ -77,6 +77,65 @@ test('rate limits pause lookups and use an explicitly labeled guide link', async
   assert.equal(calls, 1)
 })
 
+test('an episode outside the top results can be read inline from the validated season directory', async () => {
+  const sub = 'brooklynninenine'
+  const posts = [1, 2, 3, 4, 5].map((n) => entry('s02e0' + n + '_discussion', sub, 'ep00' + n))
+  const calls = []
+  const index = createThreadIndex(
+    async (url) => {
+      const id = url.searchParams.get('link_id')
+      calls.push(id)
+      if (!id) return Response.json({ data: posts })
+      return Response.json({
+        data: [
+          'I loved the ending because the team arrived in time.',
+          'I disliked the ending because the villain arrived too early.',
+          'My theory is that the driver hid the clock inside the train.',
+        ].map((body, i) => ({
+          id: 'cmt0' + i,
+          body,
+          subreddit: sub,
+          author: 'anonymous' + i,
+          link_id: 't3_' + id,
+        })),
+      })
+    },
+    undefined,
+    async (texts) => texts.map(() => [1, 0]),
+  )
+  const dates = { episodes: [1, 2, 3, 4, 5], start: 1000000, end: 2000000 }
+  let snapshot
+  const read = async (episode) => {
+    await index.overview(show, 2, { ...dates, episode }, (data) => {
+      snapshot = data
+    })
+    return snapshot
+  }
+  const season = await read()
+  assert.deepEqual(
+    season.links.map((l) => l.episode),
+    [1, 5, 2],
+  )
+  assert.equal(season.links[0].digest.status, 'ready')
+  const first = await read(1)
+  assert.equal(first.recap.sampleSize, 3)
+  assert.deepEqual(
+    first.links.map((l) => l.episode),
+    [1],
+  )
+  assert.equal(calls.length, 4)
+  const fourth = await read(4)
+  assert.equal(fourth.recap.sampleSize, 3)
+  assert.deepEqual(
+    fourth.links.map((l) => l.episode),
+    [4],
+  )
+  assert.deepEqual(calls.slice(4), ['ep004'])
+  assert.doesNotMatch(JSON.stringify(fourth), /ep001|anonymous/)
+  assert.equal(await index(show, 2, { ...dates, episode: 4 }, 'ep001'), null)
+  assert.equal(calls.length, 5)
+})
+
 test('Catch-up, unknown titles and foreign origins never contact the archive', async (t) => {
   let calls = 0
   t.mock.method(globalThis, 'fetch', async () => {

@@ -41,6 +41,7 @@ import { LiveGuide } from './LiveGuide'
 import { Connections } from './Connections'
 import { Briefing } from './Briefing'
 import { ExtendedSearch } from './Sources'
+import { Credit } from './InlineCredit'
 import { Spotlight, useEffects } from './Spotlight'
 import '@fontsource/anton/latin-400.css'
 import '@fontsource/permanent-marker/latin-400.css'
@@ -512,13 +513,9 @@ function App() {
                   </button>
                 </div>
                 {cards(shows)}
-                <p className="provider">
-                  Series data and artwork from{' '}
-                  <a href="https://www.tvmaze.com/" target="_blank" rel="noreferrer">
-                    TVmaze
-                  </a>
-                  .
-                </p>
+                <div className="provider">
+                  <Credit label="Series data and artwork from TVmaze" url="https://www.tvmaze.com/" />
+                </div>
               </>
             ) : path === 'Franchises' ? (
               <>
@@ -648,24 +645,18 @@ function App() {
               <p>
                 Trending Now features curated guides. For other movies, Morper uses AI to select relevant
                 passages from Wikipedia and connect earlier titles through Wikidata. Web series guides
-                use season and episode data from{' '}
-                <a href="https://www.tvmaze.com/" target="_blank" rel="noreferrer">
-                  TVmaze
-                </a>
-                . Internet Buzz uses Wikipedia, Stack Exchange and archived Reddit comments from
-                PullPush. The meme gallery checks public Imgflip tags and Memegen for matches. Morper
-                processes images on its server when image analysis is available. Fan tags and AI
-                explanations can be wrong. Reddit and Google searches open separately. Saved titles and
-                viewing history stay in this browser.
+                use season and episode data from TVmaze. Internet Buzz uses Wikipedia, Stack Exchange and
+                archived Reddit comments from PullPush. The meme gallery checks public Imgflip tags and
+                Memegen for matches. Morper processes images on its server when image analysis is
+                available. Fan tags and AI explanations can be wrong. Read discussions and source notes
+                directly in the guide. Saved titles and viewing history stay in this browser.
               </p>
               <p>
-                Artwork courtesy of{' '}
-                <a href="https://www.themoviedb.org/" target="_blank" rel="noreferrer">
-                  TMDB
-                </a>
-                and Wikipedia, with an AI-generated Dune banner. This product uses the TMDB API but is
-                not endorsed or certified by TMDB.
+                Artwork courtesy of TMDB and Wikipedia, with an AI-generated Dune banner. This product
+                uses the TMDB API but is not endorsed or certified by TMDB.
               </p>
+              <Credit label="Artwork · TMDB" url="https://www.themoviedb.org/" />
+              <Credit label="Series data · TVmaze" url="https://www.tvmaze.com/" />
             </div>
           ) : (
             <>

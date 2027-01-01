@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Readable } from 'node:stream'
 import { matchesQuestion, templateNotes } from '../engine/buzz-sources.mjs'
-import { grounded, selectEvidence } from '../engine/buzz.mjs'
+import { grounded, selectEvidence, rankEvidence } from '../engine/buzz.mjs'
+import { matches } from '../src/buzzTopics.ts'
 import { api } from '../sources.mjs'
 
 const show = { title: 'Example Show', year: '2019' }
@@ -75,6 +76,27 @@ test('unsupported names, years and URLs are rejected in a generated summary', ()
   ]) {
     assert.equal(grounded(text, card), false)
   }
+})
+
+test('topic filters can read ranked details beyond the AI overview, preserving the source', async () => {
+  const items = ['theory', 'detail', 'discussion', 'meme', 'interpretation'].map((category, i) => ({
+    category,
+    headline: 'Discussion ' + i,
+    text: 'Evidence ' + i,
+    quality: 0,
+    source: { url: 'source' + i },
+  }))
+  const { cards, more } = await rankEvidence(items, async (strings) => strings.map(() => [1, 0]))
+  assert.equal(cards.length, 3)
+  assert.equal(more.find((c) => matches({ topic: 'details' }, c.text, c.category)).source.url, 'source1')
+  assert.equal(
+    more.find((c) => matches({ topic: 'theories' }, c.text, c.category)).source.url,
+    'source4',
+  )
+  const character = { topic: 'characters', name: 'Steve Rogers' }
+  assert.ok(matches(character, 'Did Steve make the right decision?'))
+  assert.ok(!matches(character, 'Did Steven make the right decision?'))
+  assert.ok(!matches({ topic: 'episodes', number: 2 }, 'Episode 2 is my favorite.'))
 })
 test('no external requests for Catch-up, invalid IDs, or foreign origins', async (t) => {
   const app = api({})

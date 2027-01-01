@@ -99,7 +99,7 @@ export function threadSearch(movie, season, dates) {
   return url
 }
 
-export function threadLinks(items, movie, season, sub, episodes = []) {
+export function threadLinks(items, movie, season, sub, episodes = [], limit = 3) {
   const title = words(movie.title)
   const links = []
   for (const p of items) {
@@ -164,7 +164,7 @@ export function threadLinks(items, movie, season, sub, episodes = []) {
     )
       continue
     chosen.push(candidate)
-    if (chosen.length === 3) break
+    if (chosen.length === limit) break
   }
   return chosen
 }
@@ -222,15 +222,21 @@ export function createThreadIndex(get = fetch, summarize = summarizeComments, em
     const curated = guideLink(movie, season)
     if (url && !(commentsFor && curated?.url.endsWith('/comments/' + commentsFor + '/'))) {
       try {
-        report.links = await cache(key, async () =>
+        // Keep the validated directory so an episode outside the top three
+        // can be read without re-querying the archive or widening the season.
+        const directory = await cache(key, async () =>
           threadLinks(
             await archive(url),
             movie,
             season,
             url.searchParams.get('subreddit'),
             dates?.episodes,
+            season ? 35 : 3,
           ),
         )
+        report.links = dates?.episode
+          ? directory.filter((l) => l.episode === dates.episode)
+          : directory.slice(0, 3)
       } catch {
         report.unavailable = true
       }
@@ -260,9 +266,28 @@ export function createThreadIndex(get = fetch, summarize = summarizeComments, em
   const pending = new Map()
   const finished = new Map()
   lookup.overview = async (movie, season, dates, notify, signal) => {
-    const key = JSON.stringify([movie.id, movie.pageid, movie.title, movie.year, season, dates?.end])
+    const scope = [movie.id, movie.pageid, movie.title, movie.year, season, dates?.end]
+    const key = JSON.stringify([...scope, dates?.episode])
     const hit = finished.get(key)
     if (hit?.until > Date.now()) return notify(hit.data)
+    if (dates?.episode) {
+      // Reuse a completed episode from the season's existing sample. Other
+      // episodes are looked up in the same validated directory below.
+      const seasonKey = JSON.stringify([...scope, null])
+      const cachedSeason = finished.get(seasonKey)
+      const snapshot =
+        cachedSeason?.until > Date.now() ? cachedSeason.data : pending.get(seasonKey)?.last
+      const link = snapshot?.links.find((l) => l.episode === dates.episode)
+      if (link?.digest?.items?.length) {
+        const { items, sampleSize, topics } = link.digest
+        return notify({
+          links: [link],
+          unavailable: false,
+          searching: false,
+          recap: { items, sampleSize, topics },
+        })
+      }
+    }
     const send = (snapshot) => {
       if (!signal?.aborted) notify(snapshot)
     }
@@ -306,6 +331,7 @@ export function createThreadIndex(get = fetch, summarize = summarizeComments, em
                     sampleSize: single.sampleSize,
                     summary: picks.slice(0, 3).join(' '),
                     topics: single.topics,
+                    items: single.items,
                   }
                 }
                 info.count = facts.length
