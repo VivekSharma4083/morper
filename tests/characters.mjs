@@ -44,6 +44,7 @@ try {
   await page.keyboard.press('Enter')
   assert.equal(await focus.inputValue(), 'Steve Rogers')
   await click('Change guide to Catch-up Mode')
+  await page.getByRole('button', { name: 'Build my guide' }).waitFor()
   assert.equal(await graph.count(), 0)
   await page.getByRole('switch').click()
   await click('Build my guide')

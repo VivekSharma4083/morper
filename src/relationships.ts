@@ -20,6 +20,7 @@ type CastStory = {
 type Prior = {
   title: string
   topics: string[]
+  actors?: string[]
   event: string
   episodes?: Episode[]
   relationships?: Relationship[]
@@ -27,8 +28,24 @@ type Prior = {
 
 // A passage can contain both allies and opponents. Only classify an explicit
 // relationship between two matched names, never the sentence as a whole.
-function describe(between: string): [Kind, string] {
+function describe(between: string, after: string): [Kind, string] {
   const text = between.toLowerCase().trim()
+  if (text === 'and') {
+    const predicate = after.trimStart().replace(/^(?:are|become) (?:now )?/i, '')
+    if (
+      /^(?:romantically involved|married to each other|in love with each other|a couple|lovers)\b/i.test(
+        predicate,
+      )
+    )
+      return ['Love', 'Romance']
+    if (/^(?:siblings|brothers|sisters|cousins)\b/i.test(predicate)) return ['Family', 'Family ties']
+    if (
+      /^(?:best friends|childhood friends|allies|join forces|team up|work together)\b/i.test(predicate)
+    )
+      return ['Allies', 'Allies']
+    if (/^(?:rivals|enemies|fight each other|face off against each other)\b/i.test(predicate))
+      return ['Conflict', 'In conflict']
+  }
   if (
     /^(?:['’]s|,?\s*(?:and |with )?(?:his|her|their)) (?:older |younger |adopted |half-)?(?:son|daughter|sister|brother|father|mother|cousin|uncle|aunt|dad|mom),?$/.test(
       text,
@@ -111,7 +128,7 @@ function connect(cast: string[], source: string, passages: Evidence[]) {
         if (right.index < left.end) continue
         const a = left.name,
           b = right.name
-        const [kind, label] = describe(detail.slice(left.end, right.index))
+        const [kind, label] = describe(detail.slice(left.end, right.index), detail.slice(right.end))
         const id = key(a, b)
         if (!links.has(id) || (links.get(id)?.kind === 'Context' && kind !== 'Context')) {
           links.set(id, { a, b, kind, label, detail, source: entry.source })
@@ -164,13 +181,26 @@ export function storyRelationships(guide: CastStory, source: string) {
 // No target metadata or target credits are accepted here.
 export function contextRelationships(edges: Prior[], events: boolean) {
   const pairs = new Map<string, Relationship>()
+  const seriesNames = new Map<string, string>()
   for (const edge of edges) {
+    // Series credits have one role per actor. Episode summaries can switch
+    // between a given name and its nickname. Only use visible seasons here.
+    const aliases = new Map<string, string>()
+    edge.actors?.forEach((actor, i) => {
+      const name = edge.topics[i]
+      if (!actor || !name) return
+      const first = seriesNames.get(actor) ?? name
+      seriesNames.set(actor, first)
+      aliases.set(name, first)
+    })
     const evidence = events ? excerpts(edge.title, edge.episodes, [edge.event]) : []
     const links =
       events && edge.relationships?.length
         ? edge.relationships
         : connect(edge.topics, edge.title, evidence)
-    for (const link of links) {
+    for (const raw of links) {
+      const link = { ...raw, a: aliases.get(raw.a) ?? raw.a, b: aliases.get(raw.b) ?? raw.b }
+      if (link.a === link.b) continue
       const id = [link.a, link.b].sort().join('|')
       const prior = pairs.get(id)
       if (!prior || prior.label === 'Shared cast' || link.kind !== 'Context') pairs.set(id, link)

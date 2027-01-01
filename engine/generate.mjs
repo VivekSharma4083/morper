@@ -20,7 +20,7 @@ const join = (xs) => new Intl.ListFormat('en').format(xs)
 const safeName = (s) => typeof s === 'string' && s.length < 65 && !/[\n<>{}]/.test(s)
 const key = (e) => e.title + ' (' + e.year + ')'
 const unique = (xs) => [...new Set(xs)]
-const castRoles = (f) => f.cast.filter((c) => safeName(c.name)).slice(0, 12)
+const castRoles = (f, limit = 12) => f.cast.filter((c) => safeName(c.name)).slice(0, limit)
 const emptyFacts = { cast: [], genres: [], directors: [], based: [], locations: [], series: [] }
 export async function prepare(id, mode) {
   const movie = await page(id)
@@ -167,11 +167,13 @@ export async function larp(movie, level, posts, env) {
     facts(movie.qid).catch(() => emptyFacts),
   ])
   if (!source) throw new Error('Missing article')
-  const roles = [...articleCast(source.cast), ...castRoles(meta)].filter(
+  const roles = [...articleCast(source.cast), ...castRoles(meta, 48)].filter(
     (r, i, a) => a.findIndex((x) => x.actor === r.actor) === i,
   )
   const plot = source.plot || source.lead.split('\n')[0]
-  const { story, people } = await digest(plot, roles.slice(0, 18), level)
+  // Credit order can place the protagonist after the supporting cast.
+  const { story, people: ranked } = await digest(plot, roles.slice(0, 48), level)
+  const people = ranked.slice(0, 18)
   const notes = level ? await fanNotes(source, posts) : []
   const main = people[0]?.name
   const guide = {

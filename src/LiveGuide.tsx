@@ -29,6 +29,7 @@ type Edge = Title & {
   event: string
   people: string
   topics: string[]
+  actors?: string[]
   episodes?: Episode[]
   link?: string
 }

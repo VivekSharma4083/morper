@@ -218,6 +218,7 @@ export async function seasonCatchup(prepared, level, spoilers, watched, env) {
     edges.push({
       ...header,
       topics,
+      actors: roles.map((c) => c.actor),
       people: topics.slice(0, 3).join(', ') || 'Season ' + t.number,
       background:
         roles.map((c) => c.actor + ' as ' + c.name).join(' · ') ||

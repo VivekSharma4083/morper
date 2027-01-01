@@ -52,6 +52,7 @@ try {
     .fill('My theory is that the opening scene hints at what the friends really want from each other.')
   await click('Generate LARP guide')
   await waitForGuide()
+  assert.ok((await page.locator('.castGraph select option').allTextContents()).includes('Neo'))
   if (process.env.REQUIRE_WRITER) assert.match(await page.locator('.status').innerText(), /LFM2.5/)
   console.log((await page.locator('.reader').last().innerText()).slice(0, 650))
   assert.ok((await page.locator('.people h3').count()) >= 3)
@@ -62,7 +63,8 @@ try {
   await page.getByText('Full movie spoilers').waitFor()
   await click('My List')
   await page.locator('.tile').first().click()
-  assert.equal(await page.locator('dialog h2').innerText(), 'The Matrix Reloaded')
+  // Check the original saved title independently of poster capitalization.
+  assert.equal(await page.locator('dialog h2').textContent(), 'The Matrix Reloaded')
   assert.deepEqual(errors, [])
   console.log('Live guide flow passed.')
 } finally {

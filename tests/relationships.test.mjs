@@ -77,3 +77,19 @@ test('movie links survive writer compression but disappear when prior events are
   assert.equal(contextRelationships([edge], true)[0].detail, 'Sasha betrays Jim.')
   assert.doesNotMatch(JSON.stringify(contextRelationships([edge], false)), /betrays/)
 })
+test('a relationship after a pair of names must refer to that pair', () => {
+  const classify = (line) => plotRelationships(['Ana', 'Sam'], 'Story', line)[0].kind
+  assert.equal(classify('Ana and Sam are now romantically involved.'), 'Love')
+  assert.equal(classify('Ana and Sam learn that their parents are rivals.'), 'Context')
+  assert.equal(classify('Ana and Sam are not siblings.'), 'Context')
+})
+test('visible series credits reconcile nicknames without borrowing names from hidden recaps', () => {
+  const actors = ['Actor One', 'Actor Two']
+  const first = { title: 'Season 1', topics: ['Walter', 'Jesse'], actors, event: '' }
+  const second = { title: 'Season 2', topics: ['Walt', 'Jesse'], actors, event: 'Walt helps Jesse.' }
+  const both = contextRelationships([first, second], true)
+  assert.equal(both.length, 1)
+  assert.equal(both[0].a, 'Walter')
+  assert.equal(both[0].kind, 'Allies')
+  assert.equal(contextRelationships([second], true)[0].a, 'Walt')
+})
