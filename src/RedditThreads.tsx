@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import {
   ChevronDown,
   Lightbulb,
@@ -12,6 +12,7 @@ import {
 
 import { matches, type Filter } from './buzzTopics'
 import { Credit } from './InlineCredit'
+import { BuzzDigest, CreditLine, type BuzzReport } from './BuzzDigest'
 type Link = {
   sub: string
   label: string
@@ -110,13 +111,35 @@ type Kind = 'debate' | 'question' | 'theory' | 'joke' | 'reaction'
 type Point = { text: string; thread: string }
 type Item = { kind: Kind; points: Point[]; topic?: string; threads: string[]; count: number }
 type Recap = {
+  threadCount?: number
   overview?: string
   sampleSize: number
   items: Item[]
   more?: Item[]
   topics: { label: string; count: number }[]
 }
-type Report = { links: Link[]; unavailable: boolean; searching: boolean; recap?: Recap }
+type Summary = {
+  lead?: string
+  overview?: string
+  sites: string[]
+  sections: {
+    kind: string
+    label: string
+    topic?: string
+    threads: string[]
+    text?: string
+    source?: number
+    excerpt?: string
+    repeats?: number
+  }[]
+}
+type Report = {
+  links: Link[]
+  unavailable: boolean
+  searching: boolean
+  recap?: Recap
+  summary?: Summary
+}
 const sections = [
   { kind: 'debate', title: 'What fans disagree on', icon: MessagesSquare },
   { kind: 'theory', title: 'Fan theories', icon: Lightbulb },
@@ -149,6 +172,101 @@ function Evidence({ links, ids, request }: { links: Link[]; ids: string[]; reque
         })}
       {active && <ThreadCard key={active.url} link={active} {...request} inline />}
     </>
+  )
+}
+function FanBrief({
+  report,
+  web,
+  request,
+  loading,
+}: {
+  report: Report & { summary: Summary }
+  web?: BuzzReport | null
+  request: Title
+  loading: boolean
+}) {
+  const { summary, recap, links } = report
+  const cards = [...(web?.cards ?? []), ...(web?.more ?? [])]
+  const count = recap?.threadCount ?? links.filter((l) => l.state === 'ready').length
+  const sampled = recap && count > 0
+  const hasDebate = summary.sections.some((section) => section.kind === 'debate')
+  const reading = report.searching || links.some((l) => l.state === 'loading') || web === undefined
+  return (
+    <article className="fanSummary" aria-label="Fan discussion summary">
+      <div className="fanEyebrow">
+        <span>
+          <Sparkles /> AI recap
+        </span>
+        {loading && (
+          <small role="status">
+            <LoaderCircle className="busyBuzz" />
+            {reading ? 'Checking more sources…' : 'Finishing the recap…'}
+          </small>
+        )}
+      </div>
+      <h3>{hasDebate ? 'What fans are debating' : 'What fans are talking about'}</h3>
+      <div className="fanStats">
+        {sampled && (
+          <span>
+            {recap.sampleSize} comments · {count} Reddit {count === 1 ? 'thread' : 'threads'}
+          </span>
+        )}
+        {summary.sites.map((site) => (
+          <span key={site}>
+            {site.replace('Science Fiction & Fantasy Stack Exchange', 'Sci-Fi & Fantasy Stack Exchange')}
+          </span>
+        ))}
+      </div>
+      {summary.lead && <p className="fanLead">{summary.lead}</p>}
+      {summary.overview && <p className="fanPattern">{summary.overview}</p>}
+      {summary.sections.map((section, i) => {
+        const card = section.source === undefined ? undefined : cards[section.source]
+        return (
+          <section key={section.kind + (section.text || section.excerpt) + i} className="fanTake">
+            <h4>
+              {section.label}
+              {section.topic && <span> · {section.topic}</span>}
+            </h4>
+            {section.text && <p>{section.text}</p>}
+            {card && section.excerpt && (
+              <p className="fanReading">
+                <b>
+                  {card.source.site.replace(' Stack Exchange', '')}
+                  {card.questionSource ? ' answer' : ''} ·{' '}
+                </b>
+                “{section.excerpt}”
+              </p>
+            )}
+            {section.repeats && <small>Similar takes in {section.repeats} comments</small>}
+            <details className="fanEvidence">
+              <summary>
+                See evidence <ChevronDown />
+              </summary>
+              {!!section.threads.length && (
+                <div className="roundupEvidence">
+                  <Evidence links={links} ids={section.threads} request={request} />
+                </div>
+              )}
+              {card && (
+                <div className="fanAttribution">
+                  {section.text !== card.headline && <b>{card.headline}</b>}
+                  {section.excerpt !== card.text && <blockquote>{card.text}</blockquote>}
+                  {card.questionSource && <CreditLine credit={card.questionSource} label="Question" />}
+                  <CreditLine credit={card.source} label={card.questionSource ? 'Answer' : 'Article'} />
+                </div>
+              )}
+            </details>
+          </section>
+        )
+      })}
+      <small>
+        Based on{' '}
+        {sampled
+          ? 'a sample of archived comments' + (summary.sites.length ? ' and the sources shown' : '')
+          : 'the sources shown'}
+        . {sampled ? 'Mention counts don’t measure agreement. ' : ''}Fan theories are speculative.
+      </small>
+    </article>
   )
 }
 function Roundup({
@@ -319,16 +437,18 @@ function ThreadCard({
 }
 
 type ThreadProps = {
+  children?: ReactNode
   id: string
   season?: number
   episodes: { number: number; name: string }[]
   filter: Filter
 }
 export function RedditThreads(props: ThreadProps) {
-  const { season, filter } = props
+  const { season, filter, children } = props
   // Keep the main stream running when switching topics or selecting an episode.
   return (
     <>
+      {filter.topic !== 'popular' && children}
       <div hidden={filter.topic === 'episodes'}>
         <ThreadResults {...props} />
       </div>
@@ -338,8 +458,17 @@ export function RedditThreads(props: ThreadProps) {
     </>
   )
 }
-function ThreadResults({ id, season, episodes, filter, episode }: ThreadProps & { episode?: number }) {
+function ThreadResults({
+  id,
+  season,
+  episodes,
+  filter,
+  episode,
+  children,
+}: ThreadProps & { episode?: number }) {
   const [report, setReport] = useState<Report>()
+  const [web, setWeb] = useState<BuzzReport | null>()
+  const [expanded, expand] = useState(false)
   const [attempt, retry] = useState(0)
   const [failed, setFailed] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -353,7 +482,13 @@ function ThreadResults({ id, season, episodes, filter, episode }: ThreadProps & 
         const res = await fetch('/api/threads?id=' + encodeURIComponent(id), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-Morper': 'guide' },
-          body: JSON.stringify({ mode: 'larp', season, episode, overview: true }),
+          body: JSON.stringify({
+            mode: 'larp',
+            season,
+            episode,
+            overview: true,
+            combined: episode ? undefined : true,
+          }),
           signal,
         })
         if (!res.ok || !res.body) throw Error()
@@ -364,6 +499,7 @@ function ThreadResults({ id, season, episodes, filter, episode }: ThreadProps & 
           if (!line.trim() || signal.aborted) return
           const data = JSON.parse(line)
           if (!Array.isArray(data?.links)) throw Error()
+          if ('web' in data) setWeb(data.web)
           last = data
           setReport(data)
         }
@@ -413,78 +549,110 @@ function ThreadResults({ id, season, episodes, filter, episode }: ThreadProps & 
     : base
   const request = { id, season, episode }
   const visible = filtered ? [] : links
-  if (!episode && filter.topic === 'episodes') return null
   const unavailable = failed || report?.unavailable || links.some((l) => l.state === 'unavailable')
+  const popular = !episode && !filtered
+  const summary = popular && report?.summary
   return (
-    <div className="redditThreads">
-      <div className="buzzHeading">
-        <h3>
-          <MessagesSquare />
-          Reddit discussions
-        </h3>
-        {links.length > 0 && <small>Found via PullPush</small>}
-      </div>
-      {loading && (
-        <div className="buzzActivity" role="status">
-          <LoaderCircle className="busyBuzz" />
-          {!links.length
-            ? 'Finding discussion threads…'
-            : report?.searching
-              ? 'Checking for more discussions…'
-              : 'Reading threads · ' +
-                links.filter((l) => l.state !== 'loading').length +
-                ' of ' +
-                links.length +
-                ' complete'}
-        </div>
-      )}
-      {recap && (!filtered || !!items.length) && (
-        <Roundup
-          key={filter.topic}
-          recap={{ ...recap, items }}
-          links={links}
-          request={request}
-          filtered={filtered}
-        />
-      )}
-      {(!!visible.length || !!items.length) && (
-        <small>
-          Archived comments from PullPush. Counts describe this sample. Quotes are short excerpts and may
-          predate edits or deletions.
-        </small>
-      )}
-      {visible.map((link) => (
-        <ThreadCard
-          key={link.url}
-          id={id}
-          season={season}
-          link={link}
-          episode={episode}
-          name={link.episode ? episodes.find((e) => e.number === link.episode)?.name : undefined}
-        />
-      ))}
-      {!loading && unavailable && (
-        <div className="buzzActivity" role="status">
-          <span>Some archived discussions couldn’t load.</span>
-          <button onClick={() => retry((n) => n + 1)}>
-            <RefreshCw />
-            Retry
+    <>
+      {summary && (
+        <>
+          <FanBrief report={{ ...report!, summary }} web={web} request={request} loading={loading} />
+          {!loading && (unavailable || web === null || !!web?.unavailable.length) && (
+            <div className="buzzActivity" role="status">
+              Some sources couldn’t load.
+              <button onClick={() => retry((n) => n + 1)}>
+                <RefreshCw />
+                Retry
+              </button>
+            </div>
+          )}
+          <button className="fanExpand" aria-expanded={expanded} onClick={() => expand(!expanded)}>
+            {expanded ? 'Hide source breakdown' : 'Explore all sources'} <ChevronDown />
           </button>
+        </>
+      )}
+      <div hidden={!!summary && !expanded}>
+        {popular && children}
+        <div className="redditThreads">
+          <div className="buzzHeading">
+            <h3>
+              <MessagesSquare />
+              Reddit discussions
+            </h3>
+            {links.length > 0 && <small>Found via PullPush</small>}
+          </div>
+          {loading && (
+            <div className="buzzActivity" role="status">
+              <LoaderCircle className="busyBuzz" />
+              {!links.length
+                ? 'Finding discussion threads…'
+                : report?.searching
+                  ? 'Checking for more discussions…'
+                  : 'Reading threads · ' +
+                    links.filter((l) => l.state !== 'loading').length +
+                    ' of ' +
+                    links.length +
+                    ' complete'}
+            </div>
+          )}
+          {recap && (!filtered || !!items.length) && (
+            <Roundup
+              key={filter.topic}
+              recap={{ ...recap, items }}
+              links={links}
+              request={request}
+              filtered={filtered}
+            />
+          )}
+          {(!!visible.length || !!items.length) && (
+            <small>
+              Archived comments from PullPush. Counts describe this sample. Quotes are short excerpts and
+              may predate edits or deletions.
+            </small>
+          )}
+          {visible.map((link) => (
+            <ThreadCard
+              key={link.url}
+              id={id}
+              season={season}
+              link={link}
+              episode={episode}
+              name={link.episode ? episodes.find((e) => e.number === link.episode)?.name : undefined}
+            />
+          ))}
+          {!loading && !summary && unavailable && (
+            <div className="buzzActivity" role="status">
+              <span>Some archived discussions couldn’t load.</span>
+              <button onClick={() => retry((n) => n + 1)}>
+                <RefreshCw />
+                Retry
+              </button>
+            </div>
+          )}
+          {!loading && !unavailable && !links.length && (
+            <small>
+              {episode
+                ? 'No archived discussion matched this episode.'
+                : 'No matching discussions were found in the archive.'}
+            </small>
+          )}
+          {!loading && !!links.length && filtered && !items.length && (
+            <small>No reliable Reddit highlights matched this topic in the sample.</small>
+          )}
+          {!filtered && !loading && !unavailable && links.length > 0 && !report?.recap && (
+            <small>Too few usable comments for a reliable recap.</small>
+          )}
         </div>
-      )}
-      {!loading && !unavailable && !links.length && (
-        <small>
-          {episode
-            ? 'No archived discussion matched this episode.'
-            : 'No matching discussions were found in the archive.'}
-        </small>
-      )}
-      {!loading && !!links.length && filtered && !items.length && (
-        <small>No reliable Reddit highlights matched this topic in the sample.</small>
-      )}
-      {!filtered && !loading && !unavailable && links.length > 0 && !report?.recap && (
-        <small>Too few usable comments for a reliable recap.</small>
-      )}
-    </div>
+        {!episode && (
+          <BuzzDigest
+            id={id}
+            season={season}
+            filter={filter}
+            initial={web}
+            pending={web === undefined && loading}
+          />
+        )}
+      </div>
+    </>
   )
 }

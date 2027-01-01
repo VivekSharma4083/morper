@@ -12,7 +12,6 @@ import {
 } from 'lucide-react'
 import './buzz.css'
 import { MemeGallery } from './MemeGallery'
-import { BuzzDigest } from './BuzzDigest'
 import { RedditThreads } from './RedditThreads'
 import { Credit } from './InlineCredit'
 import { matches, details, type Topic, type Filter } from './buzzTopics'
@@ -226,11 +225,17 @@ export function InternetBuzz(props: Props) {
             </select>
           </label>
         )}
-        <div aria-live="polite">
-          <GuideContext {...props} filter={filter} />
-        </div>
-        <RedditThreads id={film.id} season={season} episodes={episodes} filter={filter} />
-        <BuzzDigest id={film.id} season={season} filter={filter} />
+        <RedditThreads
+          key={film.id + '-' + season}
+          id={film.id}
+          season={season}
+          episodes={episodes}
+          filter={filter}
+        >
+          <div aria-live="polite">
+            <GuideContext {...props} filter={filter} />
+          </div>
+        </RedditThreads>
       </div>
     </section>
   )

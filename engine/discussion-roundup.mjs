@@ -1,5 +1,5 @@
 import { screenedComments, shortReaction, topicRules } from './comment-digest.mjs'
-import { encode, dot } from './encoder.mjs'
+import { encode, dot, indexed } from './encoder.mjs'
 
 // The archive can include the same paste in different threads. Keep only one
 // example of it, and never count two sentences in one comment as two votes.
@@ -138,6 +138,7 @@ function detail(s) {
   if (
     t.length < 13 ||
     t.length > 125 ||
+    /[.!?]\s/.test(t) ||
     t.split(/\s+/).length > 20 ||
     unsafe.test(t) ||
     /\b(?:i|me|my|we|you|us|our|your|op|lol|lmao)\b|[;*#]|\.{2,}/i.test(t) ||
@@ -188,7 +189,13 @@ function describe(line, kind, whole, season, previous) {
     if (laugh && detail(laugh[1]))
       return 'One fan laughed ' + (/\bwhen\b/i.test(s) ? 'when ' : 'at ') + detail(laugh[1]) + '.'
     const line = s.match(/["“]([^"“”]{14,105})["”]/)?.[1]
-    if (line && !/callback|reference/i.test(s)) return excerpt(line, whole)
+    if (
+      line &&
+      !/callback|reference/i.test(s) &&
+      !/\b(?:went|said|says?|was|and|or|the|a|his|her|when)$/i.test(line) &&
+      line.split(/\s+/).length >= 6
+    )
+      return excerpt(line, whole)
   }
   if (kind === 'reaction') {
     const opinion = s.match(
@@ -209,7 +216,7 @@ function describe(line, kind, whole, season, previous) {
       sentiment &&
       detail(s) &&
       sentiment[1].length < 66 &&
-      !/\b(?:it|they|he|she|that|this)\b/i.test(sentiment[1])
+      !/\b(?:it|they|he|she|that|this|what|how|why)\b/i.test(sentiment[1])
     )
       return 'One fan found ' + lower(sentiment[1]) + ' ' + sentiment[3].replace(/[.!?]+$/, '') + '.'
     const short = shortReaction(s, season)
@@ -218,6 +225,16 @@ function describe(line, kind, whole, season, previous) {
   if (kind === 'question') {
     const q = s.match(/^Did anyone else (?:think|feel) (?:that )?(.{16,110})\?$/i)
     if (q && detail(q[1])) return 'One fan asked whether ' + detail(q[1]) + '.'
+    const ask = s.match(
+      /^(Why|How|When|Where) (did|does|would|could|can|will|was|is|are|were) (.{13,110})\?$/i,
+    )
+    if (ask && detail(ask[3])) return 'A fan asks, “' + s + '”'
+    if (
+      !/^(why|how|what|should|could|would|which|is|does|did|do|was|where|when|anyone|can|who|are)\b/i.test(
+        s,
+      )
+    )
+      return
   }
   const quote = excerpt(s, whole)
   if (quote) return quote
@@ -269,7 +286,7 @@ function choose(row, season) {
 // Embed just one candidate per comment once. Only this request keeps the
 // original passages and vectors. The browser receives the combined findings.
 export async function analyzeThread(rows, thread, sub, movie, season, embed = encode) {
-  const sample = screenedComments(rows, thread, sub, season, 48)
+  const sample = screenedComments(rows, thread, sub, season, 72)
   const rules = topicRules(movie)
   const facts = sample.map((row) => {
     const candidate = choose(row, season)
@@ -321,7 +338,7 @@ function overview(all, topics) {
   if (first.threads > 1) return main + '.'
 }
 function point(f) {
-  return { text: f.text, thread: f.thread }
+  return indexed({ text: f.text, thread: f.thread }, f.vector)
 }
 function sameClaim(a, b, similarity, shared) {
   if (
@@ -355,8 +372,9 @@ export function combineThreads(batches) {
     let group
     for (const g of groups) {
       const a = g.first
+      if (a.kind !== f.kind || a.side !== f.side) continue
       const shared = overlap(a.terms, f.terms)
-      const sim = dot(a.vector, f.vector)
+      const sim = shared >= 3 ? dot(a.vector, f.vector) : 0
       if (sameClaim(a, f, sim, shared)) {
         group = g
         break
@@ -371,15 +389,17 @@ export function combineThreads(batches) {
       const b = h.first
       const linked =
         a.thread === b.thread && ((a.id && a.id === b.parent) || (b.id && b.id === a.parent))
-      const shared = overlap(a.terms, b.terms)
-      const topic = a.subjects.find((s) => b.subjects.includes(s))
-      const sim = dot(a.vector, b.vector)
       const opposed = a.kind === 'reaction' && b.kind === 'reaction' && a.side * b.side === -1
       const answer =
         linked &&
         ((a.kind === 'question' && a.id === b.parent && b.kind !== 'question') ||
           (b.kind === 'question' && b.id === a.parent && a.kind !== 'question')) &&
         ![a.kind, b.kind].includes('joke')
+      if (!opposed && !answer) continue
+      const shared = overlap(a.terms, b.terms)
+      const topic = a.subjects.find((s) => b.subjects.includes(s))
+      if (!answer && !topic && shared < 2) continue
+      const sim = dot(a.vector, b.vector)
       const sameSubject =
         (sim >= 0.5 && shared >= 2) ||
         (topic && topic.startsWith('the ') && sim > 0.4 && (shared > 0 || linked))
@@ -425,7 +445,8 @@ export function combineThreads(batches) {
         f.score +
         Number(![...used].some((u) => u.thread === f.thread)) * 0.65 -
         Math.max(0, ...[...used].map((u) => dot(u.vector, f.vector)))
-      list.sort((a, b) => rank(b) - rank(a))
+      for (const group of list) group.rank = rank(group)
+      list.sort((a, b) => b.rank - a.rank)
       const { first, members } = list.shift()
       used.add(first)
       items.push({
@@ -449,5 +470,12 @@ export function combineThreads(batches) {
       threads: [...new Set(members.map((f) => f.thread))],
       count: members.length,
     }))
-  return { sampleSize: all.length, items, more, topics, overview: overview(all, topics) }
+  return {
+    sampleSize: all.length,
+    threadCount: new Set(all.map((f) => f.thread)).size,
+    items,
+    more,
+    topics,
+    overview: overview(all, topics),
+  }
 }

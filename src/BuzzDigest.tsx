@@ -13,7 +13,7 @@ import { Credit as InlineCredit } from './InlineCredit'
 import { matches, type Filter } from './buzzTopics'
 
 type Credit = { site: string; url: string; author?: string; profile?: string; license?: string }
-type Card = {
+export type Card = {
   category: 'meme' | 'theory' | 'interpretation' | 'discussion' | 'detail'
   headline: string
   text: string
@@ -21,7 +21,7 @@ type Card = {
   source: Credit
   questionSource?: Credit
 }
-type Report = {
+export type BuzzReport = {
   cards: Card[]
   more?: Card[]
   unavailable: string[]
@@ -35,7 +35,7 @@ const kinds = {
   discussion: ['Community discussion', MessagesSquare],
   detail: ['Hidden detail', ScanSearch],
 } as const
-function CreditLine({ credit: c, label }: { credit: Credit; label: string }) {
+export function CreditLine({ credit: c, label }: { credit: Credit; label: string }) {
   return (
     <InlineCredit
       label={c.site === 'Memegen' ? 'Memegen template and example' : label}
@@ -70,13 +70,29 @@ function BuzzNote({ card }: { card: Card }) {
   )
 }
 
-export function BuzzDigest({ id, season, filter }: { id: string; season?: number; filter: Filter }) {
-  const [report, show] = useState<Report>()
+export function BuzzDigest({
+  id,
+  season,
+  filter,
+  initial,
+  pending,
+}: {
+  id: string
+  season?: number
+  filter: Filter
+  initial?: BuzzReport | null
+  pending: boolean
+}) {
+  const [written, show] = useState<BuzzReport>()
+  const report = written ?? initial
   const [stage, change] = useState<'loading' | 'writing' | 'ready' | 'failed'>('loading')
   const [attempt, refresh] = useState(0)
   useEffect(() => {
+    // The overview stream normally carries the ranked web evidence. Only
+    // call the separate endpoint for the optional writer, retries or older servers.
+    if (pending) return
     const abort = new AbortController()
-    const get = async (summarize: boolean): Promise<Report> => {
+    const get = async (summarize: boolean): Promise<BuzzReport> => {
       const result = await fetch('/api/buzz?id=' + encodeURIComponent(id), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Morper': 'guide' },
@@ -87,9 +103,10 @@ export function BuzzDigest({ id, season, filter }: { id: string; season?: number
       return result.json()
     }
     const run = async () => {
-      let selected: Report | undefined
+      let selected: BuzzReport | undefined
       try {
-        selected = await get(false)
+        if (initial === null && !attempt) throw Error('Sources unavailable')
+        selected = (!attempt && initial) || (await get(false))
         if (abort.signal.aborted) return
         show(selected)
         if (selected.canWrite) {
@@ -106,12 +123,9 @@ export function BuzzDigest({ id, season, filter }: { id: string; season?: number
         }
       }
     }
-    const timer = setTimeout(run, 250)
-    return () => {
-      clearTimeout(timer)
-      abort.abort()
-    }
-  }, [id, season, attempt])
+    void run()
+    return () => abort.abort()
+  }, [id, season, attempt, initial, pending])
   const candidates = [
     ...(report?.cards || []),
     ...(filter.topic === 'popular' ? [] : (report?.more ?? [])),

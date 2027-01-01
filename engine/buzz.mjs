@@ -1,6 +1,6 @@
 import { cached } from './library.mjs'
 import { findEvidence } from './buzz-sources.mjs'
-import { encode, dot } from './encoder.mjs'
+import { encode, dot, indexed } from './encoder.mjs'
 import { installed, writeLocal } from './local-writer.mjs'
 
 const topics = {
@@ -34,7 +34,7 @@ export async function rankEvidence(items, embed = encode) {
     return relevance + item.quality + (item.category === 'theory' ? 0.24 : 0) - (vague ? 0.1 : 0)
   }
   const ranked = candidates
-    .map((item, i) => ({ ...item, rank: score(item, i) }))
+    .map((item, i) => ({ ...item, rank: score(item, i), vector: vectors[i + categories.length] }))
     .sort((a, b) => b.rank - a.rank)
   const cards = []
   const add = (predicate) => {
@@ -46,8 +46,8 @@ export async function rankEvidence(items, embed = encode) {
         ),
     )
     if (!pick) return
-    const { rank, quality, ...card } = pick
-    cards.push(card)
+    const { rank, quality, vector, ...card } = pick
+    cards.push(indexed(card, vector))
   }
   add((c) => c.category === 'meme')
   add((c) => c.category === 'theory' || c.category === 'interpretation')
@@ -57,10 +57,10 @@ export async function rankEvidence(items, embed = encode) {
   const more = []
   const texts = new Set(cards.map((c) => c.text))
   const counts = new Map()
-  for (const { rank, quality, ...card } of ranked) {
+  for (const { rank, quality, vector, ...card } of ranked) {
     const count = counts.get(card.category) || 0
     if (count >= 4 || texts.has(card.text)) continue
-    more.push(card)
+    more.push(indexed(card, vector))
     texts.add(card.text)
     counts.set(card.category, count + 1)
   }

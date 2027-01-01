@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
+import { buildSummary } from '../engine/fan-summary.mjs'
 const browser = await chromium.launch({ channel: 'chrome' })
 const page = await browser.newPage({ viewport: { width: 1220, height: 850 } })
 const base = process.env.MORPER_URL || 'http://127.0.0.1:5173/'
@@ -133,12 +134,22 @@ await page.route('**/*', async (r) => {
           },
         },
       })
+    const web =
+      url.searchParams.get('id') === 'w704'
+        ? { cards: [], unavailable: ['Wikipedia'] }
+        : { cards: [note], canWrite: true, unavailable: [] }
     return r.fulfill({
       contentType: 'application/x-ndjson',
       body:
         [
-          { links: [link, { ...other, state: 'loading' }], searching: false },
-          { links: [link, other], searching: false, unavailable: false, recap },
+          { links: [link, { ...other, state: 'loading' }], searching: false, web },
+          {
+            links: [link, other],
+            searching: false,
+            unavailable: false,
+            recap,
+            summary: web.cards.length ? buildSummary({ title: 'Example' }, recap, web) : undefined,
+          },
         ]
           .map((x) => JSON.stringify(x))
           .join('\n') + '\n',
@@ -182,10 +193,17 @@ try {
   await click('Internet Buzz')
   await checkGrid()
   assert.equal(await region.evaluate((el) => el === document.activeElement), true)
-  await region.getByText('Source excerpt', { exact: true }).waitFor()
+  assert.equal(threads[0].combined, true)
+  const summary = region.locator('.fanSummary')
+  await summary.getByText('45 comments · 2 Reddit threads').waitFor()
+  assert.match(await summary.innerText(), /deliberate pacing/)
+  assert.match(await summary.innerText(), /slowed the story/)
+  assert.match(await summary.innerText(), /symbol of lost time/)
+  await click('Explore all sources')
+  await region.locator('.buzzDigest').getByText('Source excerpt', { exact: true }).waitFor()
   assert.ok((await region.innerText()).includes(note.text))
   gateWriter.resolve()
-  await region.getByText('AI summary', { exact: true }).waitFor()
+  await region.locator('.buzzDigest').getByText('AI summary', { exact: true }).waitFor()
   await region.getByText('Found via PullPush').waitFor()
   await region.getByText('AI recap · 45 comments from 2 threads').waitFor()
   assert.ok(threads[0].overview)
@@ -193,18 +211,18 @@ try {
   for (const name of ['What fans disagree on', 'Fan theories', 'Jokes & callbacks'])
     await region.getByRole('heading', { name, exact: true }).waitFor()
   assert.equal(await region.locator('.roundupSection.theory .roundupSource').count(), 2)
-  await region.getByText('Similar takes in 3 comments').waitFor()
+  await region.locator('.roundup').getByText('Similar takes in 3 comments').waitFor()
   await region.locator('.threadLink').first().click()
   await region.getByText('AI summary · 14 comments sampled').waitFor()
   assert.match(await region.locator('.commentDigest p').innerText(), /ending felt rushed/)
   assert.deepEqual(commentRequests, [{ mode: 'larp', commentsFor: 'abcde' }])
   await region.getByText('the ending · 5').waitFor()
   await region.locator('.threadLink').first().click()
-  await region.locator('.buzzNote summary').first().click()
-  assert.equal(await region.locator('.buzzNote blockquote').innerText(), note.text)
-  await region.locator('.buzzNote .creditLine summary').first().click()
-  assert.equal(await region.locator('.buzzNote code').first().innerText(), source.url)
-  assert.equal(digestRequests.length, 2)
+  await region.locator('.buzzDigest .buzzNote summary').first().click()
+  assert.equal(await region.locator('.buzzDigest .buzzNote blockquote').innerText(), note.text)
+  await region.locator('.buzzDigest .buzzNote .creditLine summary').first().click()
+  assert.equal(await region.locator('.buzzDigest .buzzNote code').first().innerText(), source.url)
+  assert.equal(digestRequests.length, 1)
   await shot('buzz-film')
   await pickTopic('Fan theories')
   await region.getByText('One theory is that the clock hides a message.').waitFor()
@@ -227,14 +245,14 @@ try {
   await pickTopic('Popular discussions')
   assert.equal(await region.locator('.threadLink').count(), 2)
   assert.equal(threads.length, 1)
-  assert.equal(digestRequests.length, 2)
+  assert.equal(digestRequests.length, 1)
   await click('Switch to Catch-up')
   await click('Build my guide')
   assert.equal(await region.count(), 0)
   assert.equal(await page.locator('.buzzJump').count(), 0)
   assert.equal(threads.length, 1)
   assert.equal(commentRequests.length, 2)
-  assert.equal(digestRequests.length, 2)
+  assert.equal(digestRequests.length, 1)
   console.log(
     'Quick LARP, inline sources, topic filters, character selection and Catch-up isolation passed',
   )
@@ -292,7 +310,13 @@ try {
   await page.locator('.seasonPickers select').selectOption('2')
   await click('Generate LARP guide')
   await checkGrid()
-  await region.getByText('AI summary', { exact: true }).waitFor()
+  await summary.waitFor()
+  await summary.locator('.fanEvidence>summary').last().click()
+  await summary.locator('.fanAttribution .creditLine summary').first().click()
+  assert.equal(await summary.locator('code').first().innerText(), source.url)
+  await checkGrid()
+  await click('Explore all sources')
+  await region.locator('.buzzDigest').getByText('AI summary', { exact: true }).waitFor()
   assert.equal(digestRequests.at(-1).season, 2)
   await region.locator('.threadLink').first().waitFor()
   await region.locator('.threadLink').first().click()
@@ -310,6 +334,7 @@ try {
   await checkGrid()
   assert.equal(await region.getByLabel('Episode for discussion').inputValue(), '3')
   assert.equal(threads.at(-1).episode, 3)
+  assert.equal(threads.at(-1).combined, undefined)
   await shot('buzz-series')
   await pickTopic('Finale explained')
   assert.match(await region.locator('.topicContext').innerText(), /Episode 3/)

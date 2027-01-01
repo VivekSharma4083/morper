@@ -17,6 +17,7 @@ import { installed } from './engine/local-writer.mjs'
 import { createMemes } from './engine/memes.mjs'
 import { createBuzz } from './engine/buzz.mjs'
 import { createThreadIndex } from './engine/thread-index.mjs'
+import { createFanStream } from './engine/fan-summary.mjs'
 import { summarizeComments } from './engine/comment-digest.mjs'
 
 function isLocal(req) {
@@ -105,6 +106,11 @@ export function api(env, { embed } = {}) {
       : summarizeComments,
     embed,
   )
+  const fanStream = createFanStream(
+    threadIndex,
+    buzz,
+    env.MORPER_LOCAL_WRITER === 'off' ? null : undefined,
+  )
   const connection = env.MORPER_PUBLIC === '1' ? { current: () => ({}) } : redditConnection(env)
   return async (req, res) => {
     const { pathname, searchParams } = new URL(req.url, 'http://localhost')
@@ -131,7 +137,10 @@ export function api(env, { embed } = {}) {
           body += chunk
           if (body.length > 300) return send(null, 413)
         }
-        const { mode, season, episode, summarize, explain, commentsFor, overview } = JSON.parse(body)
+        const { mode, season, episode, summarize, explain, commentsFor, overview, combined } =
+          JSON.parse(body)
+        if (combined !== undefined && (combined !== true || overview !== true || episode !== undefined))
+          return send(null, 400)
         if (
           episode !== undefined &&
           (pathname !== '/threads' || !season || !Number.isInteger(episode) || episode < 1)
@@ -194,7 +203,8 @@ export function api(env, { embed } = {}) {
             res.setHeader('X-Accel-Buffering', 'no')
             res.flushHeaders?.()
             try {
-              await threadIndex.overview(
+              const read = combined ? fanStream : threadIndex.overview
+              await read(
                 title,
                 season,
                 dates,

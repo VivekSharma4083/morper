@@ -27,3 +27,16 @@ export function encode(texts) {
   return request
 }
 export const dot = (a, b) => a.reduce((sum, x, i) => sum + x * b[i], 0)
+
+// Associate ranked public findings with compact vectors for cross-source
+// matching. No raw passages, extra inference passes or vectors in JSON.
+const features = new WeakMap()
+export function indexed(item, vector) {
+  features.set(item, Float32Array.from(vector))
+  return item
+}
+export function similarity(a, b) {
+  const left = features.get(a)
+  const right = features.get(b)
+  return left && right ? dot(left, right) : 0
+}

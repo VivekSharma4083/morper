@@ -6,6 +6,7 @@ import { summarizeComments } from './comment-digest.mjs'
 // Discovery and comment retrieval both use PullPush, an independent archive.
 // Keep account details and original comments out of the responses and caches.
 const base = 'https://api.pullpush.io/reddit/search/submission/'
+const threadLimit = 5
 const community = new Map([
   [49, 'brooklynninenine'],
   [44933, 'severanceappletvplus'],
@@ -77,16 +78,12 @@ export function threadSearch(movie, season, dates) {
   const url = new URL(base)
   const params = new URLSearchParams({
     subreddit: general ? 'television' : sub,
-    title: season && !general ? 'discussion' : '"' + title + '"',
-    size: '35',
+    title: season && !general ? 'discussion' : title + ' discussion',
+    size: season ? '35' : '60',
     sort: 'desc',
     sort_type: 'score',
     fields: 'permalink,over_18,removed_by_category,created_utc',
   })
-  if (guideLink(movie, season)) {
-    params.delete('subreddit')
-    params.set('title', title + ' discussion')
-  }
   if (season && dates?.start && dates?.end) {
     params.set('after', String(dates.start - 7 * 86400))
     params.set('before', String(dates.end + 14 * 86400))
@@ -155,18 +152,20 @@ export function threadLinks(items, movie, season, sub, episodes = [], limit = 3)
     const url = 'https://www.reddit.com/r/' + found + '/comments/' + id + '/'
     links.push({ label, url, sub: found, episode, score })
   }
-  const chosen = []
+  // Prefer variety, then fill spare film slots with other distinct posts.
+  const chosen = [],
+    extra = [],
+    seen = new Set()
   for (const { score, ...candidate } of links.sort((a, b) => b.score - a.score)) {
-    if (
-      chosen.some(
-        (p) => (p.sub === candidate.sub && p.label === candidate.label) || p.url === candidate.url,
-      )
-    )
-      continue
-    chosen.push(candidate)
+    const id = candidate.url.split('/comments/')[1]
+    if (seen.has(id)) continue
+    seen.add(id)
+    if (chosen.some((p) => p.sub === candidate.sub && p.label === candidate.label)) {
+      if (!season) extra.push(candidate)
+    } else chosen.push(candidate)
     if (chosen.length === limit) break
   }
-  return chosen
+  return [...chosen, ...extra].slice(0, limit)
 }
 
 export function createThreadIndex(get = fetch, summarize = summarizeComments, embed) {
@@ -177,7 +176,7 @@ export function createThreadIndex(get = fetch, summarize = summarizeComments, em
 
   const waiting = []
   // Share concurrency and rate limits between discovery and comment samples.
-  async function archive(url) {
+  async function archive(url, timeout = 75000) {
     if (Date.now() < pause || waiting.length >= 8) throw Error('Archive busy')
     if (active >= 3) await new Promise((resolve) => waiting.push(resolve))
     else active++
@@ -185,7 +184,7 @@ export function createThreadIndex(get = fetch, summarize = summarizeComments, em
       if (Date.now() < pause) throw Error('Archive paused')
       const res = await get(url, {
         redirect: 'error',
-        signal: AbortSignal.timeout(75000),
+        signal: AbortSignal.timeout(timeout),
         headers: {
           Accept: 'application/json',
           'User-Agent':
@@ -209,7 +208,9 @@ export function createThreadIndex(get = fetch, summarize = summarizeComments, em
     const comments = new URL('https://api.pullpush.io/reddit/search/comment/')
     comments.search = new URLSearchParams({
       link_id: thread,
-      size: '60',
+      size: '100',
+      fields:
+        'id,link_id,parent_id,body,author,subreddit,removed,removal_reason,removed_by_category,banned_by,stickied,distinguished,collapsed,quarantined,over_18,is_robot_indexable,subreddit_type',
       sort_type: 'score',
       sort: 'desc',
     })
@@ -222,21 +223,36 @@ export function createThreadIndex(get = fetch, summarize = summarizeComments, em
     const curated = guideLink(movie, season)
     if (url && !(commentsFor && curated?.url.endsWith('/comments/' + commentsFor + '/'))) {
       try {
-        // Keep the validated directory so an episode outside the top three
+        // Keep the validated directory so an episode outside the top results
         // can be read without re-querying the archive or widening the season.
-        const directory = await cache(key, async () =>
-          threadLinks(
+        const directory = await cache(key, async () => {
+          const primary = threadLinks(
             await archive(url),
             movie,
             season,
             url.searchParams.get('subreddit'),
             dates?.episodes,
-            season ? 35 : 3,
-          ),
-        )
+            season ? 35 : threadLimit,
+          )
+          if (primary.length || url.searchParams.get('subreddit') === 'television') return primary
+          // Recover titles whose discussions live outside the main community.
+          // Keep the release window and validate the title and season again.
+          const alternate = new URL(url)
+          alternate.searchParams.set('title', words(movie.title))
+          if (season) alternate.searchParams.set('subreddit', 'television')
+          else alternate.searchParams.delete('subreddit')
+          return threadLinks(
+            await archive(alternate, 18000),
+            movie,
+            season,
+            alternate.searchParams.get('subreddit'),
+            dates?.episodes,
+            season ? 35 : threadLimit,
+          )
+        })
         report.links = dates?.episode
           ? directory.filter((l) => l.episode === dates.episode)
-          : directory.slice(0, 3)
+          : directory.slice(0, threadLimit)
       } catch {
         report.unavailable = true
       }
@@ -244,7 +260,9 @@ export function createThreadIndex(get = fetch, summarize = summarizeComments, em
     if (curated)
       report.links = [
         curated,
-        ...report.links.filter((l) => l.url.toLowerCase() !== curated.url.toLowerCase()).slice(0, 2),
+        ...report.links
+          .filter((l) => l.url.toLowerCase() !== curated.url.toLowerCase())
+          .slice(0, threadLimit - 1),
       ]
     if (commentsFor === undefined) return report
     // Accept only a thread in this work's own directory. Never search arbitrary
@@ -303,12 +321,13 @@ export function createThreadIndex(get = fetch, summarize = summarizeComments, em
           const links = []
           let unavailable = false,
             searching = true
+          let recap
           function update() {
             const snapshot = {
               links: links.map((l) => ({ ...l })),
               unavailable,
               searching,
-              recap: combineThreads(links.map((l) => batches.get(l.url) || [])),
+              recap,
             }
             job.last = snapshot
             for (const listener of listeners) listener(snapshot)
@@ -355,7 +374,13 @@ export function createThreadIndex(get = fetch, summarize = summarizeComments, em
                 }
                 info.count = facts.length
                 info.state = facts.length ? 'ready' : 'insufficient'
-                batches.set(link.url, facts)
+                if (facts.length) {
+                  batches.set(link.url, facts)
+                  recap =
+                    batches.size === 1
+                      ? single
+                      : combineThreads(links.map((l) => batches.get(l.url) || []))
+                }
               })
               .catch(() => {
                 info.state = 'unavailable'

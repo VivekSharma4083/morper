@@ -79,7 +79,7 @@ test('rate limits pause lookups and use an explicitly labeled guide link', async
 
 test('an episode outside the top results can be read inline from the validated season directory', async () => {
   const sub = 'brooklynninenine'
-  const posts = [1, 2, 3, 4, 5].map((n) => entry('s02e0' + n + '_discussion', sub, 'ep00' + n))
+  const posts = [1, 2, 3, 4, 5, 6].map((n) => entry('s02e0' + n + '_discussion', sub, 'ep00' + n))
   const calls = []
   const index = createThreadIndex(
     async (url) => {
@@ -103,7 +103,7 @@ test('an episode outside the top results can be read inline from the validated s
     undefined,
     async (texts) => texts.map(() => [1, 0]),
   )
-  const dates = { episodes: [1, 2, 3, 4, 5], start: 1000000, end: 2000000 }
+  const dates = { episodes: [1, 2, 3, 4, 5, 6], start: 1000000, end: 2000000 }
   let snapshot
   const read = async (episode) => {
     await index.overview(show, 2, { ...dates, episode }, (data) => {
@@ -114,7 +114,7 @@ test('an episode outside the top results can be read inline from the validated s
   const season = await read()
   assert.deepEqual(
     season.links.map((l) => l.episode),
-    [1, 5, 2],
+    [1, 6, 2, 3, 4],
   )
   assert.equal(season.links[0].digest.status, 'ready')
   const first = await read(1)
@@ -123,17 +123,17 @@ test('an episode outside the top results can be read inline from the validated s
     first.links.map((l) => l.episode),
     [1],
   )
-  assert.equal(calls.length, 4)
-  const fourth = await read(4)
-  assert.equal(fourth.recap.sampleSize, 3)
+  assert.equal(calls.length, 6)
+  const fifth = await read(5)
+  assert.equal(fifth.recap.sampleSize, 3)
   assert.deepEqual(
-    fourth.links.map((l) => l.episode),
-    [4],
+    fifth.links.map((l) => l.episode),
+    [5],
   )
-  assert.deepEqual(calls.slice(4), ['ep004'])
-  assert.doesNotMatch(JSON.stringify(fourth), /ep001|anonymous/)
-  assert.equal(await index(show, 2, { ...dates, episode: 4 }, 'ep001'), null)
-  assert.equal(calls.length, 5)
+  assert.deepEqual(calls.slice(6), ['ep005'])
+  assert.doesNotMatch(JSON.stringify(fifth), /ep001|anonymous/)
+  assert.equal(await index(show, 2, { ...dates, episode: 5 }, 'ep001'), null)
+  assert.equal(calls.length, 7)
 })
 
 test('Catch-up, unknown titles and foreign origins never contact the archive', async (t) => {
@@ -160,5 +160,26 @@ test('Catch-up, unknown titles and foreign origins never contact the archive', a
   assert.equal(await status('endgame', 'catch', undefined, 'bgnl7y'), 400)
   assert.equal(calls, 0)
   assert.equal(await status('endgame', 'larp'), 200)
-  assert.equal(calls, 1)
+  assert.equal(calls, 2)
+})
+
+test('empty film directory falls back to vetted communities with unique, title-matched posts', async () => {
+  const index = createThreadIndex(async (url) =>
+    Response.json({
+      data: url.searchParams.has('subreddit')
+        ? []
+        : [
+            entry('the_matrix_theory', 'fantheories', 'abc12'),
+            entry('the_matrix_review', 'truefilm', 'def34'),
+            entry('the_matrix_theory', 'fantheories', 'abc12'),
+            entry('the_matrix_review', 'unrelated', 'ghi56'),
+            entry('another_film_review', 'movies', 'xyz78'),
+          ],
+    }),
+  )
+  const result = await index(film)
+  assert.deepEqual(
+    result.links.map((t) => t.sub),
+    ['fantheories', 'truefilm'],
+  )
 })
