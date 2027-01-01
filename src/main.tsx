@@ -5,7 +5,7 @@ import {
   ArrowRight,
   Bookmark,
   ChevronDown,
-  ChevronLeft,
+  ArrowUpRight,
   ChevronRight,
   Clapperboard,
   Compass,
@@ -41,6 +41,11 @@ import { LiveGuide } from './LiveGuide'
 import { Connections } from './Connections'
 import { Briefing } from './Briefing'
 import { ExtendedSearch } from './Sources'
+import { Spotlight, useEffects } from './Spotlight'
+import '@fontsource/anton/latin-400.css'
+import '@fontsource/permanent-marker/latin-400.css'
+import '@fontsource/unbounded/latin-900.css'
+import './remix.css'
 
 function useList(key: string) {
   const [list, set] = useState<string[]>(() => {
@@ -102,6 +107,10 @@ function App() {
   const [saved, save] = useList('morper:saved')
   const [seen, mark] = useList('morper:seen')
   const [slide, move] = useState(0)
+  const [prefs, setPrefs] = useList('morper:effects')
+  const effects = !prefs.includes('off')
+  useEffects(effects)
+  const lastPick = useRef('')
   const [query, search] = useState('')
   const [submit, submitFirst] = useState(false)
   const [profile, showProfile] = useState(false)
@@ -147,6 +156,12 @@ function App() {
   const group = groups.find((g) => g.title === arg)
   const home = !path || path === 'Discover'
   const film = featured[slide]
+  function surprise() {
+    const pool = [...films, ...shows].filter((f) => f.id !== film.id && f.id !== lastPick.current)
+    const pick = pool[Math.floor(Math.random() * pool.length)]
+    lastPick.current = pick.id
+    open(pick)
+  }
   function close() {
     submitFirst(false)
     open(null)
@@ -225,7 +240,7 @@ function App() {
                 </small>
               )}
             </span>
-            {details && <ChevronRight />}
+            {details ? <ChevronRight /> : m === 'larp' && <ArrowUpRight className="launch" />}
           </button>
         ))}
         {!details && bookmark(f)}
@@ -245,20 +260,29 @@ function App() {
       </div>
     )
   }
-  function cards(items: Movie[], row = false) {
+  function cards(items: Movie[], row = false, ranked = false) {
     return (
       <div className={'cards' + (row ? ' rail' : '')}>
-        {items.map((f) => (
+        {items.map((f, i) => (
           <article key={f.id}>
             <button className="tile" onClick={() => open(f)}>
               <div className="poster">
+                <div className="posterFallback" aria-hidden="true">
+                  <Clapperboard />
+                  {f.title}
+                </div>
                 <img
-                  loading="lazy"
+                  loading={ranked && i < 6 ? 'eager' : 'lazy'}
                   src={cover(f)}
                   alt=""
                   onError={(e) => (e.currentTarget.style.opacity = '0')}
                 />
               </div>
+              {ranked && (
+                <span className="rank" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+              )}
               <strong>{f.title}</strong>
               <small>
                 {f.year} · {f.genre.split(',')[0]}
@@ -297,16 +321,17 @@ function App() {
         ? 'Web Series'
         : path
   return (
-    <>
+    <div className={'shell' + (effects ? '' : ' quiet')}>
       <header>
         <div className="wrap bar">
           <button onClick={() => go()} className="brand">
             <img src="/mark.svg" alt="" />
-            Morper
+            <span>Morper</span>
           </button>
           <nav>
             {nav.map(([name, Icon]) => (
               <button
+                aria-current={name === selected ? 'page' : undefined}
                 className={name === selected ? 'on' : ''}
                 key={name}
                 onClick={() => go(name.replace(' ', ''))}
@@ -368,61 +393,29 @@ function App() {
                   <HelpCircle />
                   How Morper works
                 </button>
+                <button
+                  className="effectToggle"
+                  role="switch"
+                  aria-checked={effects}
+                  onClick={() => setPrefs(effects ? ['off'] : [])}
+                >
+                  <Sparkles /> Motion effects <i />
+                </button>
               </aside>
             )}
           </div>
         </div>
       </header>
-      <main>
+      <main key={route}>
         {home ? (
           <>
-            <section className="hero" aria-label="Movie spotlight">
-              <div
-                className="backdrop"
-                key={film.id}
-                style={{ backgroundImage: 'url(' + scene(film) + ')' }}
-              />
-              <div className="wrap stage">
-                <div className="copy">
-                  <div className="eyebrow">
-                    <Sparkles size={17} fill="currentColor" />
-                    Spotlight
-                  </div>
-                  <h1 className={film.title.length > 20 ? 'long' : ''}>{film.title}</h1>
-                  {meta(film)}
-                  <p>{film.intro}</p>
-                  {modes(film)}
-                </div>
-                <div className="controls">
-                  <div className="dots">
-                    {featured.map((f, i) => (
-                      <button
-                        aria-label={'Show ' + f.title}
-                        key={f.id}
-                        className={i === slide ? 'selected' : ''}
-                        onClick={() => move(i)}
-                      />
-                    ))}
-                  </div>
-                  <div className="arrows">
-                    <button
-                      className="round"
-                      aria-label="Previous movie"
-                      onClick={() => move((slide + featured.length - 1) % featured.length)}
-                    >
-                      <ChevronLeft />
-                    </button>
-                    <button
-                      className="round"
-                      aria-label="Next movie"
-                      onClick={() => move((slide + 1) % featured.length)}
-                    >
-                      <ChevronRight />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </section>
+            <Spotlight
+              index={slide}
+              change={move}
+              meta={meta(film)}
+              actions={modes(film)}
+              surprise={surprise}
+            />
             <div className="wrap shelves">
               <section>
                 <div className="heading">
@@ -434,7 +427,7 @@ function App() {
                     View all <ArrowRight />
                   </button>
                 </div>
-                {cards(films.slice(0, 6), true)}
+                {cards(films.slice(0, 6), true, true)}
               </section>
               <section>
                 <div className="heading">
@@ -569,7 +562,7 @@ function App() {
             ) : (
               <>
                 <h1>Trending Now</h1>
-                {cards(films)}
+                {cards(films, false, true)}
               </>
             )}
           </div>
@@ -658,10 +651,11 @@ function App() {
                 <a href="https://www.tvmaze.com/" target="_blank" rel="noreferrer">
                   TVmaze
                 </a>
-                . Internet Buzz uses Wikipedia and Stack Exchange. The meme gallery checks public Imgflip
-                tags and Memegen for matches. Morper processes images on its server when image analysis
-                is available. Fan tags and AI explanations can be wrong. Reddit and Google searches open
-                separately. Saved titles and viewing history stay in this browser.
+                . Internet Buzz uses Wikipedia, Stack Exchange and archived Reddit comments from
+                PullPush. The meme gallery checks public Imgflip tags and Memegen for matches. Morper
+                processes images on its server when image analysis is available. Fan tags and AI
+                explanations can be wrong. Reddit and Google searches open separately. Saved titles and
+                viewing history stay in this browser.
               </p>
               <p>
                 Artwork courtesy of{' '}
@@ -697,7 +691,7 @@ function App() {
           )}
         </Dialog>
       )}
-    </>
+    </div>
   )
 }
 const root = import.meta.hot?.data.root ?? createRoot(document.getElementById('root')!)

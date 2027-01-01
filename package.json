@@ -1,7 +1,9 @@
 {
   "name": "morper",
   "version": "1.0.0",
-  "engines": { "node": "24.x" },
+  "engines": {
+    "node": "24.x"
+  },
   "description": "Know the lore. Join the conversation.",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
@@ -11,6 +13,7 @@
     "start": "node server.mjs",
     "preview": "vite preview",
     "test:browser": "node tests/browser.mjs",
+    "test:spotlight": "node tests/spotlight.mjs",
     "test:live": "node tests/live.mjs",
     "test:series": "node tests/series.mjs",
     "test:buzz": "node tests/buzz.mjs",
@@ -22,6 +25,9 @@
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
     "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource/anton": "^6.0.2",
+    "@fontsource/permanent-marker": "^6.0.0",
+    "@fontsource/unbounded": "^6.0.2",
     "@huggingface/transformers": "^4.3.2",
     "@tesseract.js-data/eng": "1.0.0",
     "lucide-react": "^1.96.0",
